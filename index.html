@@ -48,7 +48,7 @@
       min-height: 100vh; padding-bottom: calc(84px + env(safe-area-inset-bottom));
       overflow-x: hidden; transition: background 0.2s var(--ease), color 0.2s var(--ease);
     }
-    input:focus { outline: none; border-color: var(--accent) !important; }
+    input:focus, select:focus { outline: none; border-color: var(--accent) !important; }
     .container { max-width: 480px; margin: 0 auto; padding: 14px 16px 16px; }
     header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
     .title h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
@@ -68,14 +68,20 @@
     .today-chip.show { display: inline-flex; }
     input[type="date"] { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 10px; font-size: 13px; font-family: inherit; }
     .metric-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-    .slot-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .slot-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .slot-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
     .dot { width: 8px; height: 8px; border-radius: 99px; display: inline-block; }
     .dot-day { background: var(--accent); }
     .dot-night { background: var(--night); }
+    .field { margin-bottom: 12px; }
     .field-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .field label { display: block; font-size: 10px; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
-    .field input { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 16px; font-weight: 600; }
+    .field label { display: block; font-size: 10px; color: var(--muted); text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.05em; }
+    .field input, .field select {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg);
+      color: var(--text); font-size: 16px; font-weight: 600; font-family: inherit;
+    }
+    .field select { cursor: pointer; }
     .btn { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; transition: transform 0.12s var(--ease); }
     .btn:active { transform: scale(0.97); }
     .btn-primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
@@ -84,6 +90,12 @@
     .metric-val { font-size: 22px; font-weight: 700; margin-top: 2px; letter-spacing: -0.02em; }
     .metric-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .diff-pill { font-size: 11px; color: var(--muted); background: var(--surface-2); border: 1px solid var(--border); padding: 4px 8px; border-radius: 8px; }
+    .slot-preview {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--muted);
+    }
+    .slot-preview strong { color: var(--text); }
     .seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 2px; gap: 2px; }
     .seg button { background: transparent; border: none; color: var(--muted); padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; }
     .seg button.active { background: var(--accent); color: var(--accent-fg); }
@@ -141,27 +153,28 @@
         <button type="button" class="date-btn" id="next-day">›</button>
       </div>
 
-      <!-- DAY (MORNING) CARD -->
       <div class="card">
         <div class="slot-header">
-          <div class="slot-badge"><span class="dot dot-day"></span> Morning / Day</div>
-          <span class="diff-pill" id="day-status">Not logged</span>
+          <div class="slot-badge"><span class="dot dot-day" id="slot-dot"></span> <span id="slot-title">Log Measurement</span></div>
+          <span class="diff-pill" id="slot-status">Not logged</span>
         </div>
-        <div class="field-2">
-          <div class="field"><label>Weight (kg)</label><input type="number" step="0.1" id="day-weight" placeholder="82.0" /></div>
-          <div class="field"><label>Waist (cm / in)</label><input type="number" step="0.1" id="day-waist" placeholder="—" /></div>
-        </div>
-      </div>
 
-      <!-- NIGHT CARD -->
-      <div class="card">
-        <div class="slot-header">
-          <div class="slot-badge"><span class="dot dot-night"></span> Night</div>
-          <span class="diff-pill" id="night-status">Not logged</span>
+        <div class="field">
+          <label for="slot-select">Time of Day</label>
+          <select id="slot-select">
+            <option value="day">Day (Morning)</option>
+            <option value="night">Night</option>
+          </select>
         </div>
+
         <div class="field-2">
-          <div class="field"><label>Weight (kg)</label><input type="number" step="0.1" id="night-weight" placeholder="82.8" /></div>
-          <div class="field"><label>Waist (cm / in)</label><input type="number" step="0.1" id="night-waist" placeholder="—" /></div>
+          <div class="field" style="margin-bottom:0;"><label>Weight (kg)</label><input type="number" step="0.1" id="entry-weight" placeholder="82.0" /></div>
+          <div class="field" style="margin-bottom:0;"><label>Waist (cm / in)</label><input type="number" step="0.1" id="entry-waist" placeholder="—" /></div>
+        </div>
+
+        <div class="slot-preview">
+          <div><span class="dot dot-day" style="margin-right:4px;"></span>Day: <strong id="prev-day-val">—</strong></div>
+          <div style="text-align:right;"><span class="dot dot-night" style="margin-right:4px;"></span>Night: <strong id="prev-night-val">—</strong></div>
         </div>
       </div>
 
@@ -295,6 +308,7 @@
       };
       var currentTab = "log";
       var currentDate = toISO(new Date());
+      var currentSlot = "day";
       var chartMetric = "weight";
       var chartRange = 14;
       var toastTimer = null;
@@ -324,7 +338,6 @@
         return (r * 0.299 + g * 0.587 + b * 0.114) > 150 ? "#000000" : "#ffffff";
       }
 
-      // Migrate legacy { weight, waist } entries into { day: { weight, waist }, night: {} }
       function normalizeEntry(entry) {
         if (!entry || typeof entry !== "object") return { day: {}, night: {} };
         if (entry.day || entry.night) {
@@ -394,14 +407,20 @@
       function renderLog() {
         $("date-input").value = currentDate;
         $("jump-today-btn").classList.toggle("show", currentDate !== toISO(new Date()));
-        var e = normalizeEntry(state.logs[currentDate]);
-        $("day-weight").value = e.day.weight !== null && e.day.weight !== undefined ? e.day.weight : "";
-        $("day-waist").value = e.day.waist !== null && e.day.waist !== undefined ? e.day.waist : "";
-        $("night-weight").value = e.night.weight !== null && e.night.weight !== undefined ? e.night.weight : "";
-        $("night-waist").value = e.night.waist !== null && e.night.waist !== undefined ? e.night.waist : "";
+        $("slot-select").value = currentSlot;
 
-        $("day-status").textContent = (e.day.weight != null || e.day.waist != null) ? "Saved" : "Not logged";
-        $("night-status").textContent = (e.night.weight != null || e.night.waist != null) ? "Saved" : "Not logged";
+        var dot = $("slot-dot");
+        dot.className = "dot " + (currentSlot === "night" ? "dot-night" : "dot-day");
+        $("slot-title").textContent = currentSlot === "night" ? "Night Entry" : "Day Entry";
+
+        var e = normalizeEntry(state.logs[currentDate]);
+        var active = e[currentSlot] || {};
+        $("entry-weight").value = active.weight != null ? active.weight : "";
+        $("entry-waist").value = active.waist != null ? active.waist : "";
+        $("slot-status").textContent = (active.weight != null || active.waist != null) ? "Saved" : "Not logged";
+
+        $("prev-day-val").textContent = e.day.weight != null ? e.day.weight + " kg" : "—";
+        $("prev-night-val").textContent = e.night.weight != null ? e.night.weight + " kg" : "—";
 
         if (e.day.weight != null && e.night.weight != null) {
           var dw = e.night.weight - e.day.weight;
@@ -537,7 +556,7 @@
       // Swipe nav
       var sx = 0, sy = 0, sw = false;
       document.addEventListener("touchstart", function (e) {
-        if (e.target.closest(".modal-backdrop.open") || e.target.closest("input")) { sw = false; return; }
+        if (e.target.closest(".modal-backdrop.open") || e.target.closest("input") || e.target.closest("select")) { sw = false; return; }
         sw = true; sx = e.changedTouches[0].screenX; sy = e.changedTouches[0].screenY;
       }, { passive: true });
       document.addEventListener("touchend", function (e) {
@@ -554,13 +573,21 @@
       document.querySelectorAll(".nav-btn").forEach(function (b) {
         b.addEventListener("click", function () { haptic(); switchTab(b.getAttribute("data-tab")); });
       });
+      $("slot-select").addEventListener("change", function (e) {
+        haptic();
+        currentSlot = e.target.value === "night" ? "night" : "day";
+        renderLog();
+      });
       $("save-btn").addEventListener("click", function () {
         haptic();
-        state.logs[currentDate] = {
-          day: { weight: parseNum($("day-weight").value), waist: parseNum($("day-waist").value) },
-          night: { weight: parseNum($("night-weight").value), waist: parseNum($("night-waist").value) }
+        var existing = normalizeEntry(state.logs[currentDate]);
+        existing[currentSlot] = {
+          weight: parseNum($("entry-weight").value),
+          waist: parseNum($("entry-waist").value)
         };
-        saveState(); renderLog(); showToast("Saved " + currentDate);
+        state.logs[currentDate] = existing;
+        saveState(); renderLog();
+        showToast("Saved " + (currentSlot === "night" ? "Night" : "Day") + " · " + currentDate);
       });
       $("date-input").addEventListener("change", function (e) { if (e.target.value) { currentDate = e.target.value; renderLog(); } });
       $("prev-day").addEventListener("click", function () { haptic(); var d = new Date(currentDate + "T12:00:00"); d.setDate(d.getDate() - 1); currentDate = toISO(d); renderLog(); });
