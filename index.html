@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Log — Weight & Waist</title>
+
+  <!-- Android / Mobile Home Screen Meta Tags -->
+  <meta name="theme-color" content="#000000" id="theme-color-meta" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Weight & Waist" />
+  <meta name="description" content="Minimalist monochromatic daily weight and waist measurement tracker with true weekly averages." />
+
+  <!-- Inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000000'/%3E%3Cpath d='M16 44L28 30L38 36L48 20' stroke='%23FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='16' cy='44' r='3' fill='%23FFFFFF'/%3E%3Ccircle cx='28' cy='30' r='3' fill='%23FFFFFF'/%3E%3Ccircle cx='38' cy='36' r='3' fill='%23FFFFFF'/%3E%3Ccircle cx='48' cy='20' r='3' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Monochromatic Design Tokens */
+    :root {
+      --bg: #ffffff;
+      --surface: #f4f4f4;
+      --surface-hover: #eaeaea;
+      --border: #e2e2e2;
+      --text: #000000;
+      --text-muted: #666666;
+      --grid-line: #e5e5e5;
+      --btn-bg: #000000;
+      --btn-text: #ffffff;
+    }
+
+    html.dark {
+      --bg: #000000;
+      --surface: #111111;
+      --surface-hover: #1a1a1a;
+      --border: #222222;
+      --text: #ffffff;
+      --text-muted: #888888;
+      --grid-line: #1f1f1f;
+      --btn-bg: #ffffff;
+      --btn-text: #000000;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      overflow-x: hidden;
+    }
+
+    .surface-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .subtle-border {
+      border-color: var(--border);
+    }
+
+    .muted-text {
+      color: var(--text-muted);
+    }
+
+    .primary-btn {
+      background-color: var(--btn-bg);
+      color: var(--btn-text);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Native date input styling for dark/light mode */
+    html.dark input[type="date"] {
+      color-scheme: dark;
+    }
+    html:not(.dark) input[type="date"] {
+      color-scheme: light;
+    }
+
+    /* Hide number input spinners */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-12">
+
+  <!-- Main Container (Mobile-first centered column) -->
+  <div class="max-w-md mx-auto px-4 pt-5 space-y-5">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between">
+      <div>
+        <h1 class="text-lg font-semibold tracking-tight leading-none">Log</h1>
+        <p class="text-xs muted-text mt-1">Weight &amp; Waist</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <!-- Settings / Backup Trigger -->
+        <button
+          id="open-settings-btn"
+          aria-label="Settings and Backup"
+          class="surface-card rounded-full p-2.5 transition active:scale-95"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+
+        <!-- Monochrome Light/Dark Toggle -->
+        <button
+          id="theme-toggle-btn"
+          aria-label="Toggle Light/Dark Mode"
+          class="surface-card rounded-full p-2.5 transition active:scale-95"
+        >
+          <!-- Sun icon (shown in dark mode) -->
+          <svg id="icon-sun" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg id="icon-moon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Weekly Average Summary Card -->
+    <section class="surface-card rounded-2xl p-4 space-y-4">
+      <div class="flex items-center justify-between">
+        <button id="prev-week-btn" aria-label="Previous Week" class="p-1.5 rounded-full hover:bg-neutral-500/10 active:scale-95 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <div class="text-center">
+          <div id="week-label" class="text-xs font-medium tracking-wide uppercase">This Week</div>
+          <div id="week-range" class="text-[11px] muted-text mt-0.5">—</div>
+        </div>
+        <button id="next-week-btn" aria-label="Next Week" class="p-1.5 rounded-full hover:bg-neutral-500/10 active:scale-95 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 divide-x subtle-border pt-1">
+        <!-- Weekly Avg Weight -->
+        <div class="pr-4">
+          <div class="text-[11px] uppercase tracking-wider muted-text">Avg Weight</div>
+          <div class="flex items-baseline gap-1 mt-1">
+            <span id="avg-weight-val" class="text-2xl font-semibold tracking-tight tabular-nums">—</span>
+            <span id="avg-weight-unit" class="text-xs muted-text">kg</span>
+          </div>
+          <div id="avg-weight-count" class="text-[11px] muted-text mt-1">0/7 days logged</div>
+          <div id="avg-weight-delta" class="text-[11px] font-medium mt-0.5 min-h-[16px]"></div>
+        </div>
+
+        <!-- Weekly Avg Waist -->
+        <div class="pl-4">
+          <div class="text-[11px] uppercase tracking-wider muted-text">Avg Waist</div>
+          <div class="flex items-baseline gap-1 mt-1">
+            <span id="avg-waist-val" class="text-2xl font-semibold tracking-tight tabular-nums">—</span>
+            <span id="avg-waist-unit" class="text-xs muted-text">cm</span>
+          </div>
+          <div id="avg-waist-count" class="text-[11px] muted-text mt-1">0/7 days logged</div>
+          <div id="avg-waist-delta" class="text-[11px] font-medium mt-0.5 min-h-[16px]"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Daily Log Form -->
+    <section class="surface-card rounded-2xl p-4">
+      <form id="log-form" class="space-y-3.5" novalidate>
+        <div class="flex items-center justify-between gap-2">
+          <label for="input-date" class="text-xs font-medium uppercase tracking-wider muted-text">Date</label>
+          <input
+            type="date"
+            id="input-date"
+            required
+            class="bg-transparent text-sm font-medium text-right focus:outline-none py-1 px-2 rounded-lg border subtle-border"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <!-- Weight Input -->
+          <div>
+            <label for="input-weight" class="block text-[11px] uppercase tracking-wider muted-text mb-1.5">
+              Weight (<span class="unit-weight-label">kg</span>)
+            </label>
+            <input
+              type="number"
+              id="input-weight"
+              step="0.1"
+              min="0"
+              inputmode="decimal"
+              placeholder="0.0"
+              class="w-full rounded-xl px-3.5 py-3 text-base font-medium tabular-nums bg-transparent border subtle-border focus:outline-none focus:border-current transition"
+            />
+          </div>
+
+          <!-- Waist Input -->
+          <div>
+            <label for="input-waist" class="block text-[11px] uppercase tracking-wider muted-text mb-1.5">
+              Waist (<span class="unit-waist-label">cm</span>)
+            </label>
+            <input
+              type="number"
+              id="input-waist"
+              step="0.1"
+              min="0"
+              inputmode="decimal"
+              placeholder="0.0"
+              class="w-full rounded-xl px-3.5 py-3 text-base font-medium tabular-nums bg-transparent border subtle-border focus:outline-none focus:border-current transition"
+            />
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          id="save-btn"
+          class="primary-btn w-full rounded-xl py-3.5 text-sm font-semibold tracking-wide transition"
+        >
+          Save Entry
+        </button>
+
+        <p id="form-status" class="text-center text-xs muted-text min-h-[16px]"></p>
+      </form>
+    </section>
+
+    <!-- XY Graph Card -->
+    <section class="surface-card rounded-2xl p-4 space-y-3">
+      <!-- Metric Toggle & Mode Toggle -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="inline-flex rounded-xl border subtle-border p-0.5 text-xs font-medium">
+          <button type="button" data-metric="weight" class="chart-metric-btn px-3 py-1.5 rounded-[10px] transition">Weight</button>
+          <button type="button" data-metric="waist" class="chart-metric-btn px-3 py-1.5 rounded-[10px] transition">Waist</button>
+        </div>
+
+        <div class="inline-flex rounded-xl border subtle-border p-0.5 text-xs font-medium">
+          <button type="button" data-mode="daily" class="chart-mode-btn px-2.5 py-1.5 rounded-[10px] transition">Daily</button>
+          <button type="button" data-mode="weekly" class="chart-mode-btn px-2.5 py-1.5 rounded-[10px] transition">Weekly</button>
+        </div>
+      </div>
+
+      <!-- Range Selector + Tooltip Readout -->
+      <div class="flex items-center justify-between">
+        <div id="chart-tooltip" class="text-xs muted-text tabular-nums min-h-[18px]">Tap a point to inspect</div>
+        <div class="flex items-center gap-1 text-[11px] font-medium">
+          <button type="button" data-range="7" class="chart-range-btn px-2 py-1 rounded-lg transition">7D</button>
+          <button type="button" data-range="30" class="chart-range-btn px-2 py-1 rounded-lg transition">30D</button>
+          <button type="button" data-range="all" class="chart-range-btn px-2 py-1 rounded-lg transition">All</button>
+        </div>
+      </div>
+
+      <!-- SVG Chart Container -->
+      <div class="w-full relative select-none" style="height: 200px;">
+        <svg id="xy-chart" class="w-full h-full overflow-visible" role="img" aria-label="XY measurement line graph"></svg>
+        <div id="chart-empty" class="absolute inset-0 flex items-center justify-center text-xs muted-text hidden">
+          No data logged yet for this view.
+        </div>
+      </div>
+    </section>
+
+    <!-- History / Log List -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-xs font-semibold uppercase tracking-wider muted-text">History</h2>
+        <span id="total-entries-count" class="text-[11px] muted-text">0 entries</span>
+      </div>
+
+      <div id="history-container" class="space-y-3">
+        <!-- Populated via JS -->
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Settings & Backup Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-xs p-4">
+    <div class="surface-card w-full max-w-md rounded-2xl p-5 space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold tracking-tight">Settings &amp; Backup</h3>
+        <button id="close-settings-btn" aria-label="Close settings" class="p-1.5 rounded-full hover:bg-neutral-500/10">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Units -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-sm">Weight Unit</span>
+          <div class="inline-flex rounded-xl border subtle-border p-0.5 text-xs font-medium">
+            <button type="button" data-wunit="kg" class="unit-weight-btn px-3 py-1.5 rounded-[10px]">kg</button>
+            <button type="button" data-wunit="lbs" class="unit-weight-btn px-3 py-1.5 rounded-[10px]">lbs</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <span class="text-sm">Waist Unit</span>
+          <div class="inline-flex rounded-xl border subtle-border p-0.5 text-xs font-medium">
+            <button type="button" data-waistunit="cm" class="unit-waist-btn px-3 py-1.5 rounded-[10px]">cm</button>
+            <button type="button" data-waistunit="in" class="unit-waist-btn px-3 py-1.5 rounded-[10px]">in</button>
+          </div>
+        </div>
+      </div>
+
+      <hr class="subtle-border" />
+
+      <!-- Data Backup -->
+      <div class="space-y-2.5">
+        <p class="text-xs muted-text">All data is stored locally on your device. Export a free JSON backup anytime.</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="export-btn" type="button" class="rounded-xl border subtle-border py-2.5 text-xs font-medium hover:bg-neutral-500/10 active:scale-95 transition">
+            Export JSON
+          </button>
+          <label class="rounded-xl border subtle-border py-2.5 text-xs font-medium text-center cursor-pointer hover:bg-neutral-500/10 active:scale-95 transition">
+            Import JSON
+            <input id="import-input" type="file" accept="application/json" class="hidden" />
+          </label>
+        </div>
+        <button id="clear-data-btn" type="button" class="w-full rounded-xl border subtle-border py-2.5 text-xs font-medium muted-text hover:text-current transition">
+          Clear All Data
+        </button>
+      </div>
+
+      <p id="settings-status" class="text-center text-xs muted-text min-h-[16px]"></p>
+    </div>
+  </div>
+
+  <!-- Custom Delete Confirmation Modal (No browser confirm/alert) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
+    <div class="surface-card w-full max-w-xs rounded-2xl p-5 space-y-4">
+      <p id="confirm-message" class="text-sm font-medium">Are you sure?</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="confirm-cancel-btn" type="button" class="rounded-xl border subtle-border py-2.5 text-xs font-medium">Cancel</button>
+        <button id="confirm-ok-btn" type="button" class="primary-btn rounded-xl py-2.5 text-xs font-semibold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- Storage Keys ---
+      const ENTRIES_KEY = 'mono_ww_entries_v1';
+      const SETTINGS_KEY = 'mono_ww_settings_v1';
+
+      // --- State ---
+      let entries = {}; // { "YYYY-MM-DD": { weight: number|null, waist: number|null } }
+      let settings = {
+        theme: 'dark',
+        weightUnit: 'kg',
+        waistUnit: 'cm',
+      };
+
+      let selectedWeekMonday = getMonday(getTodayISO());
+      let chartMetric = 'weight'; // 'weight' | 'waist'
+      let chartMode = 'daily';    // 'daily' | 'weekly'
+      let chartRange = '30';      // '7' | '30' | 'all'
+      let pendingConfirmAction = null;
+
+      // --- Helpers: Date & Calendar Week (Mon–Sun) ---
+      function getTodayISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseISO(iso) {
+        const [y, m, d] = iso.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function toISO(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function getMonday(iso) {
+        const dt = parseISO(iso);
+        const day = dt.getDay(); // 0 = Sun, 1 = Mon, ...
+        const diff = day === 0 ? -6 : 1 - day;
+        dt.setDate(dt.getDate() + diff);
+        return toISO(dt);
+      }
+
+      function addDays(iso, days) {
+        const dt = parseISO(iso);
+        dt.setDate(dt.getDate() + days);
+        return toISO(dt);
+      }
+
+      function formatShortDate(iso) {
+        const dt = parseISO(iso);
+        return dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      }
+
+      function formatDayDate(iso) {
+        const dt = parseISO(iso);
+        return dt.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+      }
+
+      // --- Persistence ---
+      function loadData() {
+        try {
+          const savedEntries = localStorage.getItem(ENTRIES_KEY);
+          if (savedEntries) entries = JSON.parse(savedEntries) || {};
+          const savedSettings = localStorage.getItem(SETTINGS_KEY);
+          if (savedSettings) settings = { ...settings, ...JSON.parse(savedSettings) };
+        } catch (err) {
+          console.error('Failed to load localStorage:', err);
+        }
+      }
+
+      function saveEntries() {
+        try {
+          localStorage.setItem(ENTRIES_KEY, JSON.stringify(entries));
+        } catch (err) {
+          console.error('Failed to save entries:', err);
+        }
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        } catch (err) {
+          console.error('Failed to save settings:', err);
+        }
+      }
+
+      // --- Theme & Units ---
+      function applyTheme() {
+        const html = document.documentElement;
+        const meta = document.getElementById('theme-color-meta');
+        const sun = document.getElementById('icon-sun');
+        const moon = document.getElementById('icon-moon');
+
+        if (settings.theme === 'dark') {
+          html.classList.add('dark');
+          meta.setAttribute('content', '#000000');
+          sun.classList.remove('hidden');
+          moon.classList.add('hidden');
+        } else {
+          html.classList.remove('dark');
+          meta.setAttribute('content', '#FFFFFF');
+          sun.classList.add('hidden');
+          moon.classList.remove('hidden');
+        }
+      }
+
+      function applyUnits() {
+        document.getElementById('avg-weight-unit').textContent = settings.weightUnit;
+        document.getElementById('avg-waist-unit').textContent = settings.waistUnit;
+        document.querySelectorAll('.unit-weight-label').forEach(el => el.textContent = settings.weightUnit);
+        document.querySelectorAll('.unit-waist-label').forEach(el => el.textContent = settings.waistUnit);
+
+        document.querySelectorAll('.unit-weight-btn').forEach(btn => {
+          const active = btn.dataset.wunit === settings.weightUnit;
+          btn.className = `unit-weight-btn px-3 py-1.5 rounded-[10px] transition ${active ? 'primary-btn' : 'muted-text'}`;
+        });
+        document.querySelectorAll('.unit-waist-btn').forEach(btn => {
+          const active = btn.dataset.waistunit === settings.waistUnit;
+          btn.className = `unit-waist-btn px-3 py-1.5 rounded-[10px] transition ${active ? 'primary-btn' : 'muted-text'}`;
+        });
+      }
+
+      // --- Weekly Average Computation (Exact Logic: Sum ÷ Actual Days Logged) ---
+      function getWeekStats(mondayISO) {
+        let weightSum = 0;
+        let weightCount = 0;
+        let waistSum = 0;
+        let waistCount = 0;
+
+        for (let i = 0; i < 7; i++) {
+          const dateISO = addDays(mondayISO, i);
+          const entry = entries[dateISO];
+          if (!entry) continue;
+          if (typeof entry.weight === 'number' && !isNaN(entry.weight)) {
+            weightSum += entry.weight;
+            weightCount++;
+          }
+          if (typeof entry.waist === 'number' && !isNaN(entry.waist)) {
+            waistSum += entry.waist;
+            waistCount++;
+          }
+        }
+
+        return {
+          monday: mondayISO,
+          sunday: addDays(mondayISO, 6),
+          weightAvg: weightCount > 0 ? weightSum / weightCount : null,
+          weightCount,
+          waistAvg: waistCount > 0 ? waistSum / waistCount : null,
+          waistCount,
+        };
+      }
+
+      // --- Render Weekly Summary Card ---
+      function renderWeeklySummary() {
+        const currentMonday = getMonday(getTodayISO());
+        const stats = getWeekStats(selectedWeekMonday);
+        const prevStats = getWeekStats(addDays(selectedWeekMonday, -7));
+
+        const weekLabel = document.getElementById('week-label');
+        if (selectedWeekMonday === currentMonday) {
+          weekLabel.textContent = 'This Week';
+        } else if (selectedWeekMonday === addDays(currentMonday, -7)) {
+          weekLabel.textContent = 'Last Week';
+        } else {
+          weekLabel.textContent = 'Selected Week';
+        }
+
+        document.getElementById('week-range').textContent =
+          `${formatShortDate(stats.monday)} – ${formatShortDate(stats.sunday)}`;
+
+        // Weight
+        const wVal = document.getElementById('avg-weight-val');
+        const wCount = document.getElementById('avg-weight-count');
+        const wDelta = document.getElementById('avg-weight-delta');
+        wVal.textContent = stats.weightAvg !== null ? stats.weightAvg.toFixed(1) : '—';
+        wCount.textContent = stats.weightCount > 0
+          ? `avg of ${stats.weightCount} ${stats.weightCount === 1 ? 'day' : 'days'} (${stats.weightCount}/7)`
+          : '0/7 days logged';
+
+        if (stats.weightAvg !== null && prevStats.weightAvg !== null) {
+          const diff = stats.weightAvg - prevStats.weightAvg;
+          const sign = diff > 0 ? '+' : '';
+          wDelta.textContent = `${sign}${diff.toFixed(1)} ${settings.weightUnit} vs prev wk`;
+        } else {
+          wDelta.textContent = '';
+        }
+
+        // Waist
+        const waVal = document.getElementById('avg-waist-val');
+        const waCount = document.getElementById('avg-waist-count');
+        const waDelta = document.getElementById('avg-waist-delta');
+        waVal.textContent = stats.waistAvg !== null ? stats.waistAvg.toFixed(1) : '—';
+        waCount.textContent = stats.waistCount > 0
+          ? `avg of ${stats.waistCount} ${stats.waistCount === 1 ? 'day' : 'days'} (${stats.waistCount}/7)`
+          : '0/7 days logged';
+
+        if (stats.waistAvg !== null && prevStats.waistAvg !== null) {
+          const diff = stats.waistAvg - prevStats.waistAvg;
+          const sign = diff > 0 ? '+' : '';
+          waDelta.textContent = `${sign}${diff.toFixed(1)} ${settings.waistUnit} vs prev wk`;
+        } else {
+          waDelta.textContent = '';
+        }
+      }
+
+      // --- Prefill Form when Date changes ---
+      function prefillFormForDate(dateISO) {
+        const entry = entries[dateISO];
+        const weightInput = document.getElementById('input-weight');
+        const waistInput = document.getElementById('input-waist');
+        const saveBtn = document.getElementById('save-btn');
+
+        if (entry) {
+          weightInput.value = entry.weight !== null && entry.weight !== undefined ? entry.weight : '';
+          waistInput.value = entry.waist !== null && entry.waist !== undefined ? entry.waist : '';
+          saveBtn.textContent = 'Update Entry';
+        } else {
+          weightInput.value = '';
+          waistInput.value = '';
+          saveBtn.textContent = 'Save Entry';
+        }
+      }
+
+      function showFormStatus(msg) {
+        const el = document.getElementById('form-status');
+        el.textContent = msg;
+        clearTimeout(el._t);
+        el._t = setTimeout(() => { el.textContent = ''; }, 2500);
+      }
+
+      // --- Render XY Line Chart (Inline SVG) ---
+      function updateChartToggleStyles() {
+        document.querySelectorAll('.chart-metric-btn').forEach(btn => {
+          const active = btn.dataset.metric === chartMetric;
+          btn.className = `chart-metric-btn px-3 py-1.5 rounded-[10px] transition ${active ? 'primary-btn' : 'muted-text'}`;
+        });
+        document.querySelectorAll('.chart-mode-btn').forEach(btn => {
+          const active = btn.dataset.mode === chartMode;
+          btn.className = `chart-mode-btn px-2.5 py-1.5 rounded-[10px] transition ${active ? 'primary-btn' : 'muted-text'}`;
+        });
+        document.querySelectorAll('.chart-range-btn').forEach(btn => {
+          const active = btn.dataset.range === chartRange;
+          btn.className = `chart-range-btn px-2 py-1 rounded-lg transition ${active ? 'primary-btn' : 'muted-text'}`;
+        });
+      }
+
+      function getChartPoints() {
+        const allDates = Object.keys(entries).sort();
+        const unit = chartMetric === 'weight' ? settings.weightUnit : settings.waistUnit;
+
+        if (chartMode === 'daily') {
+          let filtered = allDates.filter(d => {
+            const val = entries[d]?.[chartMetric];
+            return typeof val === 'number' && !isNaN(val);
+          });
+
+          if (chartRange !== 'all') {
+            const days = Number(chartRange);
+            const cutoff = addDays(getTodayISO(), -(days - 1));
+            filtered = filtered.filter(d => d >= cutoff);
+          }
+
+          return filtered.map(d => ({
+            label: formatShortDate(d),
+            value: entries[d][chartMetric],
+            detail: `${formatDayDate(d)}: ${entries[d][chartMetric].toFixed(1)} ${unit}`,
+          }));
+        } else {
+          // Weekly averages
+          const weekSet = new Set(allDates.map(d => getMonday(d)));
+          let mondays = Array.from(weekSet).sort();
+
+          if (chartRange !== 'all') {
+            const days = Number(chartRange);
+            const cutoffMonday = getMonday(addDays(getTodayISO(), -(days - 1)));
+            mondays = mondays.filter(m => m >= cutoffMonday);
+          }
+
+          const points = [];
+          for (const m of mondays) {
+            const st = getWeekStats(m);
+            const val = chartMetric === 'weight' ? st.weightAvg : st.waistAvg;
+            const cnt = chartMetric === 'weight' ? st.weightCount : st.waistCount;
+            if (val !== null) {
+              points.push({
+                label: formatShortDate(m),
+                value: val,
+                detail: `Wk of ${formatShortDate(m)}: ${val.toFixed(1)} ${unit} (avg of ${cnt}d)`,
+              });
+            }
+          }
+          return points;
+        }
+      }
+
+      function renderChart() {
+        updateChartToggleStyles();
+        const svg = document.getElementById('xy-chart');
+        const empty = document.getElementById('chart-empty');
+        const tooltip = document.getElementById('chart-tooltip');
+        const points = getChartPoints();
+
+        svg.innerHTML = '';
+        tooltip.textContent = points.length > 0 ? 'Tap a point to inspect' : '';
+
+        if (points.length === 0) {
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        const rect = svg.getBoundingClientRect();
+        const width = Math.max(rect.width, 280);
+        const height = Math.max(rect.height, 180);
+        const padLeft = 36;
+        const padRight = 14;
+        const padTop = 14;
+        const padBottom = 26;
+        const innerW = width - padLeft - padRight;
+        const innerH = height - padTop - padBottom;
+
+        svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+        const values = points.map(p => p.value);
+        let minVal = Math.min(...values);
+        let maxVal = Math.max(...values);
+
+        if (minVal === maxVal) {
+          minVal -= 1;
+          maxVal += 1;
+        } else {
+          const margin = (maxVal - minVal) * 0.15;
+          minVal -= margin;
+          maxVal += margin;
+        }
+
+        const isDark = settings.theme === 'dark';
+        const lineColor = isDark ? '#FFFFFF' : '#000000';
+        const gridColor = isDark ? '#222222' : '#E5E5E5';
+        const textColor = isDark ? '#888888' : '#666666';
+        const dotFill = isDark ? '#000000' : '#FFFFFF';
+
+        const NS = 'http://www.w3.org/2000/svg';
+        const makeEl = (tag, attrs) => {
+          const el = document.createElementNS(NS, tag);
+          for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+          return el;
+        };
+
+        // Horizontal Y-axis gridlines & labels (3 ticks)
+        const yTicks = 3;
+        for (let i = 0; i <= yTicks; i++) {
+          const ratio = i / yTicks;
+          const y = padTop + innerH - ratio * innerH;
+          const val = minVal + ratio * (maxVal - minVal);
+
+          svg.appendChild(makeEl('line', {
+            x1: padLeft,
+            y1: y,
+            x2: width - padRight,
+            y2: y,
+            stroke: gridColor,
+            'stroke-width': 1,
+          }));
+
+          const label = makeEl('text', {
+            x: padLeft - 8,
+            y: y + 3.5,
+            fill: textColor,
+            'font-size': '10',
+            'text-anchor': 'end',
+          });
+          label.textContent = val.toFixed(1);
+          svg.appendChild(label);
+        }
+
+        // Compute coordinates
+        const coords = points.map((p, i) => {
+          const x = points.length === 1
+            ? padLeft + innerW / 2
+            : padLeft + (i / (points.length - 1)) * innerW;
+          const y = padTop + innerH - ((p.value - minVal) / (maxVal - minVal)) * innerH;
+          return { x, y, ...p };
+        });
+
+        // Line path
+        if (coords.length > 1) {
+          const d = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x} ${c.y}`).join(' ');
+          svg.appendChild(makeEl('path', {
+            d,
+            fill: 'none',
+            stroke: lineColor,
+            'stroke-width': 2,
+            'stroke-linecap': 'round',
+            'stroke-linejoin': 'round',
+          }));
+        }
+
+        // X-axis labels (first, middle, last)
+        const labelIndices = coords.length === 1
+          ? [0]
+          : coords.length === 2
+            ? [0, 1]
+            : [0, Math.floor((coords.length - 1) / 2), coords.length - 1];
+
+        labelIndices.forEach(idx => {
+          const c = coords[idx];
+          const text = makeEl('text', {
+            x: c.x,
+            y: height - 6,
+            fill: textColor,
+            'font-size': '10',
+            'text-anchor': idx === 0 && coords.length > 1 ? 'start' : idx === coords.length - 1 && coords.length > 1 ? 'end' : 'middle',
+          });
+          text.textContent = c.label;
+          svg.appendChild(text);
+        });
+
+        // Dots & touch targets
+        const dotElements = [];
+        coords.forEach((c, idx) => {
+          const dot = makeEl('circle', {
+            cx: c.x,
+            cy: c.y,
+            r: 4,
+            fill: dotFill,
+            stroke: lineColor,
+            'stroke-width': 2,
+          });
+          dotElements.push(dot);
+          svg.appendChild(dot);
+
+          // Larger invisible touch target
+          const hit = makeEl('circle', {
+            cx: c.x,
+            cy: c.y,
+            r: 14,
+            fill: 'transparent',
+            style: 'cursor: pointer;',
+          });
+
+          const selectPoint = () => {
+            dotElements.forEach(d => {
+              d.setAttribute('r', '4');
+              d.setAttribute('fill', dotFill);
+            });
+            dot.setAttribute('r', '5.5');
+            dot.setAttribute('fill', lineColor);
+            tooltip.textContent = c.detail;
+          };
+
+          hit.addEventListener('click', selectPoint);
+          hit.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            selectPoint();
+          }, { passive: false });
+
+          svg.appendChild(hit);
+        });
+      }
+
+      // --- Render History List Grouped by Week ---
+      function renderHistory() {
+        const container = document.getElementById('history-container');
+        const totalLabel = document.getElementById('total-entries-count');
+        const dates = Object.keys(entries).sort().reverse();
+
+        totalLabel.textContent = `${dates.length} ${dates.length === 1 ? 'entry' : 'entries'}`;
+        container.innerHTML = '';
+
+        if (dates.length === 0) {
+          container.innerHTML = `
+            <div class="surface-card rounded-2xl p-6 text-center text-xs muted-text">
+              No entries yet. Log your first measurement above.
+            </div>
+          `;
+          return;
+        }
+
+        // Group by Monday ISO
+        const groups = {};
+        dates.forEach(d => {
+          const m = getMonday(d);
+          if (!groups[m]) groups[m] = [];
+          groups[m].push(d);
+        });
+
+        Object.keys(groups).sort().reverse().forEach(monday => {
+          const stats = getWeekStats(monday);
+          const weekDates = groups[monday];
+
+          const card = document.createElement('div');
+          card.className = 'surface-card rounded-2xl overflow-hidden';
+
+          const headerParts = [];
+          if (stats.weightAvg !== null) headerParts.push(`${stats.weightAvg.toFixed(1)} ${settings.weightUnit} (${stats.weightCount}d)`);
+          if (stats.waistAvg !== null) headerParts.push(`${stats.waistAvg.toFixed(1)} ${settings.waistUnit} (${stats.waistCount}d)`);
+
+          const header = document.createElement('div');
+          header.className = 'px-4 py-2.5 flex items-center justify-between border-b subtle-border text-[11px]';
+          header.innerHTML = `
+            <span class="font-medium uppercase tracking-wider">${formatShortDate(stats.monday)} – ${formatShortDate(stats.sunday)}</span>
+            <span class="muted-text tabular-nums">${headerParts.join(' · ') || '—'}</span>
+          `;
+          card.appendChild(header);
+
+          const list = document.createElement('div');
+          list.className = 'divide-y subtle-border';
+
+          weekDates.forEach(d => {
+            const entry = entries[d];
+            const row = document.createElement('div');
+            row.className = 'px-4 py-3 flex items-center justify-between gap-3';
+
+            const wText = typeof entry.weight === 'number' ? `${entry.weight.toFixed(1)} ${settings.weightUnit}` : '—';
+            const waText = typeof entry.waist === 'number' ? `${entry.waist.toFixed(1)} ${settings.waistUnit}` : '—';
+
+            row.innerHTML = `
+              <div class="min-w-0">
+                <div class="text-xs font-medium">${formatDayDate(d)}</div>
+                <div class="text-xs muted-text tabular-nums mt-0.5">${wText} <span class="mx-1">·</span> ${waText}</div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-edit="${d}" aria-label="Edit entry" class="p-2 rounded-lg hover:bg-neutral-500/10 muted-text hover:text-current transition">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                  </svg>
+                </button>
+                <button type="button" data-delete="${d}" aria-label="Delete entry" class="p-2 rounded-lg hover:bg-neutral-500/10 muted-text hover:text-current transition">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                    <path d="M10 11v6"></path>
+                    <path d="M14 11v6"></path>
+                  </svg>
+                </button>
+              </div>
+            `;
+
+            row.querySelector('[data-edit]').addEventListener('click', () => {
+              document.getElementById('input-date').value = d;
+              prefillFormForDate(d);
+              selectedWeekMonday = getMonday(d);
+              renderWeeklySummary();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            row.querySelector('[data-delete]').addEventListener('click', () => {
+              openConfirm(`Delete entry for ${formatDayDate(d)}?`, () => {
+                delete entries[d];
+                saveEntries();
+                renderAll();
+                if (document.getElementById('input-date').value === d) {
+                  prefillFormForDate(d);
+                }
+              });
+            });
+
+            list.appendChild(row);
+          });
+
+          card.appendChild(list);
+          container.appendChild(card);
+        });
+      }
+
+      // --- Confirm Modal ---
+      function openConfirm(message, onConfirm) {
+        document.getElementById('confirm-message').textContent = message;
+        pendingConfirmAction = onConfirm;
+        const modal = document.getElementById('confirm-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeConfirm() {
+        const modal = document.getElementById('confirm-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        pendingConfirmAction = null;
+      }
+
+      // --- Full Render ---
+      function renderAll() {
+        applyTheme();
+        applyUnits();
+        renderWeeklySummary();
+        renderChart();
+        renderHistory();
+      }
+
+      // --- Event Listeners ---
+      function bindEvents() {
+        // Theme Toggle
+        document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+          settings.theme = settings.theme === 'dark' ? 'light' : 'dark';
+          saveSettings();
+          applyTheme();
+          renderChart();
+        });
+
+        // Week Navigation
+        document.getElementById('prev-week-btn').addEventListener('click', () => {
+          selectedWeekMonday = addDays(selectedWeekMonday, -7);
+          renderWeeklySummary();
+        });
+        document.getElementById('next-week-btn').addEventListener('click', () => {
+          selectedWeekMonday = addDays(selectedWeekMonday, 7);
+          renderWeeklySummary();
+        });
+
+        // Date Picker
+        document.getElementById('input-date').addEventListener('change', (e) => {
+          if (e.target.value) {
+            prefillFormForDate(e.target.value);
+            selectedWeekMonday = getMonday(e.target.value);
+            renderWeeklySummary();
+          }
+        });
+
+        // Form Submit
+        document.getElementById('log-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const dateVal = document.getElementById('input-date').value;
+          const wRaw = document.getElementById('input-weight').value.trim();
+          const waRaw = document.getElementById('input-waist').value.trim();
+
+          if (!dateVal) {
+            showFormStatus('Please select a date.');
+            return;
+          }
+          if (wRaw === '' && waRaw === '') {
+            showFormStatus('Enter weight, waist, or both.');
+            return;
+          }
+
+          const weight = wRaw !== '' ? parseFloat(wRaw) : null;
+          const waist = waRaw !== '' ? parseFloat(waRaw) : null;
+
+          if ((weight !== null && (isNaN(weight) || weight <= 0)) || (waist !== null && (isNaN(waist) || waist <= 0))) {
+            showFormStatus('Please enter valid positive numbers.');
+            return;
+          }
+
+          entries[dateVal] = { weight, waist };
+          saveEntries();
+          selectedWeekMonday = getMonday(dateVal);
+          renderAll();
+          prefillFormForDate(dateVal);
+          showFormStatus('Saved.');
+        });
+
+        // Chart Toggles
+        document.querySelectorAll('.chart-metric-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            chartMetric = btn.dataset.metric;
+            renderChart();
+          });
+        });
+        document.querySelectorAll('.chart-mode-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            chartMode = btn.dataset.mode;
+            renderChart();
+          });
+        });
+        document.querySelectorAll('.chart-range-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            chartRange = btn.dataset.range;
+            renderChart();
+          });
+        });
+
+        // Settings Modal
+        const settingsModal = document.getElementById('settings-modal');
+        const settingsStatus = document.getElementById('settings-status');
+        document.getElementById('open-settings-btn').addEventListener('click', () => {
+          settingsStatus.textContent = '';
+          settingsModal.classList.remove('hidden');
+          settingsModal.classList.add('flex');
+        });
+        document.getElementById('close-settings-btn').addEventListener('click', () => {
+          settingsModal.classList.add('hidden');
+          settingsModal.classList.remove('flex');
+        });
+        settingsModal.addEventListener('click', (e) => {
+          if (e.target === settingsModal) {
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+          }
+        });
+
+        // Unit Toggles
+        document.querySelectorAll('.unit-weight-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            settings.weightUnit = btn.dataset.wunit;
+            saveSettings();
+            renderAll();
+          });
+        });
+        document.querySelectorAll('.unit-waist-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            settings.waistUnit = btn.dataset.waistunit;
+            saveSettings();
+            renderAll();
+          });
+        });
+
+        // Export JSON
+        document.getElementById('export-btn').addEventListener('click', () => {
+          const payload = { version: 1, exportedAt: new Date().toISOString(), settings, entries };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `weight-waist-backup-${getTodayISO()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          settingsStatus.textContent = 'Backup exported.';
+        });
+
+        // Import JSON
+        document.getElementById('import-input').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const data = JSON.parse(reader.result);
+              if (data.entries && typeof data.entries === 'object') {
+                entries = { ...entries, ...data.entries };
+                saveEntries();
+              }
+              if (data.settings && typeof data.settings === 'object') {
+                settings = { ...settings, ...data.settings };
+                saveSettings();
+              }
+              renderAll();
+              prefillFormForDate(document.getElementById('input-date').value);
+              settingsStatus.textContent = 'Backup imported successfully.';
+            } catch (err) {
+              settingsStatus.textContent = 'Invalid JSON backup file.';
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        // Clear All Data
+        document.getElementById('clear-data-btn').addEventListener('click', () => {
+          openConfirm('Delete all logged entries permanently?', () => {
+            entries = {};
+            saveEntries();
+            renderAll();
+            prefillFormForDate(document.getElementById('input-date').value);
+            settingsStatus.textContent = 'All data cleared.';
+          });
+        });
+
+        // Confirm Modal Buttons
+        document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirm);
+        document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+          if (pendingConfirmAction) pendingConfirmAction();
+          closeConfirm();
+        });
+
+        // Resize chart smoothly
+        window.addEventListener('resize', () => {
+          renderChart();
+        });
+      }
+
+      // --- Init ---
+      window.addEventListener('DOMContentLoaded', () => {
+        loadData();
+        const today = getTodayISO();
+        document.getElementById('input-date').value = today;
+        prefillFormForDate(today);
+        bindEvents();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
