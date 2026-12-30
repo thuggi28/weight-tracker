@@ -2,1186 +2,643 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Log — Weight & Waist</title>
-  <link rel="manifest" href="manifest.json">
-  <!-- Android / Mobile Home Screen Meta Tags -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Body Log</title>
+  <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#000000" id="theme-color-meta" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Weight & Waist" />
-  <meta name="description" content="Minimalist monochromatic daily weight and waist measurement tracker with true weekly averages." />
-
-  <!-- Inline SVG Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000000'/%3E%3Cpath d='M16 44L28 30L38 36L48 20' stroke='%23FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='16' cy='44' r='3' fill='%23FFFFFF'/%3E%3Ccircle cx='28' cy='30' r='3' fill='%23FFFFFF'/%3E%3Ccircle cx='38' cy='36' r='3' fill='%23FFFFFF'/%3E%3Ccircle cx='48' cy='20' r='3' fill='%23FFFFFF'/%3E%3C/svg%3E" />
-
-  <!-- Inter Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-        },
-      },
-    };
-  </script>
-
+  <meta name="apple-mobile-web-app-title" content="Body Log" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23000'/%3E%3Cpath d='M22 65 L40 48 L56 58 L78 32' fill='none' stroke='%23fff' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <style>
-    /* Monochromatic Design Tokens */
     :root {
-      --bg: #ffffff;
-      --surface: #f4f4f4;
-      --surface-hover: #eaeaea;
-      --border: #e2e2e2;
-      --text: #000000;
-      --text-muted: #666666;
-      --grid-line: #e5e5e5;
-      --btn-bg: #000000;
-      --btn-text: #ffffff;
-    }
-
-    html.dark {
       --bg: #000000;
-      --surface: #111111;
-      --surface-hover: #1a1a1a;
-      --border: #222222;
-      --text: #ffffff;
-      --text-muted: #888888;
-      --grid-line: #1f1f1f;
-      --btn-bg: #ffffff;
-      --btn-text: #000000;
+      --surface: #0c0c0c;
+      --surface-2: #161616;
+      --border: #262626;
+      --text: #f5f5f5;
+      --muted: #8a8a8a;
+      --accent: #ffffff;
+      --accent-fg: #000000;
+      --night: #818cf8;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
-
-    * {
-      -webkit-tap-highlight-color: transparent;
-      box-sizing: border-box;
+    html.slate {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #1f242e;
+      --border: #2c3340;
+      --text: #eef1f5;
+      --muted: #8c95a6;
     }
-
+    html.light {
+      --bg: #f8f6f2;
+      --surface: #ffffff;
+      --surface-2: #efece6;
+      --border: #dcd8d0;
+      --text: #111111;
+      --muted: #66635e;
+      --night: #4f46e5;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      transition: background-color 0.2s ease, color 0.2s ease;
-      overflow-x: hidden;
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh; padding-bottom: calc(84px + env(safe-area-inset-bottom));
+      overflow-x: hidden; transition: background 0.2s var(--ease), color 0.2s var(--ease);
     }
-
-    .surface-card {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
+    input:focus { outline: none; border-color: var(--accent) !important; }
+    .container { max-width: 480px; margin: 0 auto; padding: 14px 16px 16px; }
+    header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .title h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .title p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+    .icon-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      width: 36px; height: 36px; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 16px; transition: transform 0.12s var(--ease);
     }
-
-    .subtle-border {
-      border-color: var(--border);
-    }
-
-    .muted-text {
-      color: var(--text-muted);
-    }
-
-    .primary-btn {
-      background-color: var(--btn-bg);
-      color: var(--btn-text);
-    }
-
-    .primary-btn:active {
-      transform: scale(0.98);
-    }
-
-    /* Native date input styling for dark/light mode */
-    html.dark input[type="date"] {
-      color-scheme: dark;
-    }
-    html:not(.dark) input[type="date"] {
-      color-scheme: light;
-    }
-
-    /* Hide number input spinners */
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type="number"] {
-      -moz-appearance: textfield;
-    }
+    .icon-btn:active { transform: scale(0.9); border-color: var(--accent); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+    .date-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 12px; }
+    .date-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 7px 11px; border-radius: 10px; font-size: 13px; cursor: pointer; }
+    .date-btn:active { transform: scale(0.92); border-color: var(--accent); }
+    .today-chip { background: var(--accent); color: var(--accent-fg); border: none; padding: 7px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; display: none; }
+    .today-chip.show { display: inline-flex; }
+    input[type="date"] { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 10px; font-size: 13px; font-family: inherit; }
+    .metric-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .slot-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .slot-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .dot { width: 8px; height: 8px; border-radius: 99px; display: inline-block; }
+    .dot-day { background: var(--accent); }
+    .dot-night { background: var(--night); }
+    .field-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .field label { display: block; font-size: 10px; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+    .field input { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 16px; font-weight: 600; }
+    .btn { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; transition: transform 0.12s var(--ease); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+    .btn-row { display: flex; gap: 8px; }
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .metric-val { font-size: 22px; font-weight: 700; margin-top: 2px; letter-spacing: -0.02em; }
+    .metric-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .diff-pill { font-size: 11px; color: var(--muted); background: var(--surface-2); border: 1px solid var(--border); padding: 4px 8px; border-radius: 8px; }
+    .seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 2px; gap: 2px; }
+    .seg button { background: transparent; border: none; color: var(--muted); padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .seg button.active { background: var(--accent); color: var(--accent-fg); }
+    .legend { display: flex; gap: 14px; justify-content: center; font-size: 11px; color: var(--muted); margin-top: 8px; }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .hist-item { display: flex; align-items: center; justify-content: space-between; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 8px; cursor: pointer; }
+    .hist-item:active { border-color: var(--accent); }
+    .hist-date { font-size: 13px; font-weight: 700; }
+    .hist-vals { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+    .del-btn { background: transparent; border: none; color: var(--muted); font-size: 20px; cursor: pointer; padding: 0 6px; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg); border-top: 1px solid var(--border); display: flex; justify-content: center; z-index: 20; padding-bottom: env(safe-area-inset-bottom); }
+    .nav-inner { width: 100%; max-width: 480px; display: grid; grid-template-columns: repeat(3, 1fr); }
+    .nav-btn { background: transparent; border: none; color: var(--muted); padding: 10px 0 12px; font-size: 10px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+    .nav-btn .ico { font-size: 16px; line-height: 1; }
+    .nav-btn.active { color: var(--accent); }
+    .view { display: none; }
+    .view.active { display: block; animation: viewIn 0.22s var(--ease); }
+    @keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: flex; align-items: flex-end; justify-content: center; z-index: 40; opacity: 0; pointer-events: none; transition: opacity 0.22s var(--ease); }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+    .modal { width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 22px 22px 0 0; padding: 18px 16px calc(24px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform 0.28s var(--ease); }
+    .modal-backdrop.open .modal { transform: translateY(0); }
+    .swatch-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 12px; }
+    .swatch { width: 28px; height: 28px; border-radius: 99px; border: 2px solid var(--border); cursor: pointer; }
+    .swatch.active { border-color: var(--text); transform: scale(1.12); }
+    .color-wheel-wrap { display: flex; align-items: center; gap: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; }
+    input[type="color"] { -webkit-appearance: none; appearance: none; border: none; width: 36px; height: 36px; border-radius: 99px; background: transparent; cursor: pointer; padding: 0; overflow: hidden; }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch { border: 2px solid var(--border); border-radius: 99px; }
+    .toast { position: fixed; left: 50%; bottom: calc(74px + env(safe-area-inset-bottom)); transform: translate(-50%, 16px); opacity: 0; pointer-events: none; background: var(--surface-2); border: 1px solid var(--accent); color: var(--text); padding: 9px 14px; border-radius: 12px; font-size: 13px; z-index: 60; transition: opacity 0.2s var(--ease), transform 0.2s var(--ease); }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
   </style>
 </head>
-<body class="min-h-screen antialiased pb-12">
-
-  <!-- Main Container (Mobile-first centered column) -->
-  <div class="max-w-md mx-auto px-4 pt-5 space-y-5">
-
-    <!-- Header -->
-    <header class="flex items-center justify-between">
-      <div>
-        <h1 class="text-lg font-semibold tracking-tight leading-none">Log</h1>
-        <p class="text-xs muted-text mt-1">Weight &amp; Waist</p>
+<body>
+  <div class="container">
+    <header>
+      <div class="title">
+        <h1>Body Log</h1>
+        <p id="header-sub">Day & Night · Local storage</p>
       </div>
-      <div class="flex items-center gap-2">
-        <!-- Settings / Backup Trigger -->
-        <button
-          id="open-settings-btn"
-          aria-label="Settings and Backup"
-          class="surface-card rounded-full p-2.5 transition active:scale-95"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-        </button>
-
-        <!-- Monochrome Light/Dark Toggle -->
-        <button
-          id="theme-toggle-btn"
-          aria-label="Toggle Light/Dark Mode"
-          class="surface-card rounded-full p-2.5 transition active:scale-95"
-        >
-          <!-- Sun icon (shown in dark mode) -->
-          <svg id="icon-sun" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="5"></circle>
-            <line x1="12" y1="1" x2="12" y2="3"></line>
-            <line x1="12" y1="21" x2="12" y2="23"></line>
-            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-            <line x1="1" y1="12" x2="3" y2="12"></line>
-            <line x1="21" y1="12" x2="23" y2="12"></line>
-            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-          </svg>
-          <!-- Moon icon (shown in light mode) -->
-          <svg id="icon-moon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-        </button>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="icon-btn" id="theme-quick-btn" title="Cycle theme">◐</button>
+        <button type="button" class="icon-btn" id="settings-btn" title="Settings">⚙</button>
       </div>
     </header>
 
-    <!-- Weekly Average Summary Card -->
-    <section class="surface-card rounded-2xl p-4 space-y-4">
-      <div class="flex items-center justify-between">
-        <button id="prev-week-btn" aria-label="Previous Week" class="p-1.5 rounded-full hover:bg-neutral-500/10 active:scale-95 transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="15 18 9 12 15 6"></polyline>
-          </svg>
-        </button>
-        <div class="text-center">
-          <div id="week-label" class="text-xs font-medium tracking-wide uppercase">This Week</div>
-          <div id="week-range" class="text-[11px] muted-text mt-0.5">—</div>
+    <!-- LOG VIEW -->
+    <section id="view-log" class="view active">
+      <div class="date-bar">
+        <button type="button" class="date-btn" id="prev-day">‹</button>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <input type="date" id="date-input" />
+          <button type="button" class="today-chip" id="jump-today-btn">Today</button>
         </div>
-        <button id="next-week-btn" aria-label="Next Week" class="p-1.5 rounded-full hover:bg-neutral-500/10 active:scale-95 transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="9 18 15 12 9 6"></polyline>
-          </svg>
-        </button>
+        <button type="button" class="date-btn" id="next-day">›</button>
       </div>
 
-      <div class="grid grid-cols-2 divide-x subtle-border pt-1">
-        <!-- Weekly Avg Weight -->
-        <div class="pr-4">
-          <div class="text-[11px] uppercase tracking-wider muted-text">Avg Weight</div>
-          <div class="flex items-baseline gap-1 mt-1">
-            <span id="avg-weight-val" class="text-2xl font-semibold tracking-tight tabular-nums">—</span>
-            <span id="avg-weight-unit" class="text-xs muted-text">kg</span>
-          </div>
-          <div id="avg-weight-count" class="text-[11px] muted-text mt-1">0/7 days logged</div>
-          <div id="avg-weight-delta" class="text-[11px] font-medium mt-0.5 min-h-[16px]"></div>
+      <!-- DAY (MORNING) CARD -->
+      <div class="card">
+        <div class="slot-header">
+          <div class="slot-badge"><span class="dot dot-day"></span> Morning / Day</div>
+          <span class="diff-pill" id="day-status">Not logged</span>
         </div>
-
-        <!-- Weekly Avg Waist -->
-        <div class="pl-4">
-          <div class="text-[11px] uppercase tracking-wider muted-text">Avg Waist</div>
-          <div class="flex items-baseline gap-1 mt-1">
-            <span id="avg-waist-val" class="text-2xl font-semibold tracking-tight tabular-nums">—</span>
-            <span id="avg-waist-unit" class="text-xs muted-text">cm</span>
-          </div>
-          <div id="avg-waist-count" class="text-[11px] muted-text mt-1">0/7 days logged</div>
-          <div id="avg-waist-delta" class="text-[11px] font-medium mt-0.5 min-h-[16px]"></div>
+        <div class="field-2">
+          <div class="field"><label>Weight (kg)</label><input type="number" step="0.1" id="day-weight" placeholder="82.0" /></div>
+          <div class="field"><label>Waist (cm / in)</label><input type="number" step="0.1" id="day-waist" placeholder="—" /></div>
         </div>
       </div>
-    </section>
 
-    <!-- Daily Log Form -->
-    <section class="surface-card rounded-2xl p-4">
-      <form id="log-form" class="space-y-3.5" novalidate>
-        <div class="flex items-center justify-between gap-2">
-          <label for="input-date" class="text-xs font-medium uppercase tracking-wider muted-text">Date</label>
-          <input
-            type="date"
-            id="input-date"
-            required
-            class="bg-transparent text-sm font-medium text-right focus:outline-none py-1 px-2 rounded-lg border subtle-border"
-          />
+      <!-- NIGHT CARD -->
+      <div class="card">
+        <div class="slot-header">
+          <div class="slot-badge"><span class="dot dot-night"></span> Night</div>
+          <span class="diff-pill" id="night-status">Not logged</span>
         </div>
+        <div class="field-2">
+          <div class="field"><label>Weight (kg)</label><input type="number" step="0.1" id="night-weight" placeholder="82.8" /></div>
+          <div class="field"><label>Waist (cm / in)</label><input type="number" step="0.1" id="night-waist" placeholder="—" /></div>
+        </div>
+      </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <!-- Weight Input -->
+      <button type="button" class="btn btn-primary" id="save-btn">Save Entry</button>
+
+      <div class="card" style="margin-top:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
           <div>
-            <label for="input-weight" class="block text-[11px] uppercase tracking-wider muted-text mb-1.5">
-              Weight (<span class="unit-weight-label">kg</span>)
-            </label>
-            <input
-              type="number"
-              id="input-weight"
-              step="0.1"
-              min="0"
-              inputmode="decimal"
-              placeholder="0.0"
-              class="w-full rounded-xl px-3.5 py-3 text-base font-medium tabular-nums bg-transparent border subtle-border focus:outline-none focus:border-current transition"
-            />
+            <div class="metric-label">Day → Night Swing</div>
+            <div class="metric-val" id="swing-weight" style="font-size:20px;">—</div>
           </div>
+          <div style="text-align:right;">
+            <div class="metric-label">Waist Swing</div>
+            <div class="metric-val" id="swing-waist" style="font-size:20px;">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-          <!-- Waist Input -->
+    <!-- GRAPH VIEW -->
+    <section id="view-graph" class="view">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:6px;">
+          <div class="seg" id="metric-seg">
+            <button type="button" data-m="weight" class="active">Weight</button>
+            <button type="button" data-m="waist">Waist</button>
+          </div>
+          <div class="seg" id="range-seg">
+            <button type="button" data-r="7">7D</button>
+            <button type="button" data-r="14" class="active">14D</button>
+            <button type="button" data-r="30">30D</button>
+            <button type="button" data-r="90">90D</button>
+          </div>
+        </div>
+        <div id="chart-wrap" style="width:100%; height:230px;"></div>
+        <div class="legend">
+          <span><span class="dot dot-day"></span> Day (solid)</span>
+          <span><span class="dot dot-night"></span> Night (dashed)</span>
+        </div>
+        <div id="chart-tooltip" style="font-size:12px; color:var(--muted); text-align:center; margin-top:8px; min-height:18px;">Tap a dot to inspect</div>
+      </div>
+
+      <div class="card">
+        <div class="summary-grid">
           <div>
-            <label for="input-waist" class="block text-[11px] uppercase tracking-wider muted-text mb-1.5">
-              Waist (<span class="unit-waist-label">cm</span>)
-            </label>
-            <input
-              type="number"
-              id="input-waist"
-              step="0.1"
-              min="0"
-              inputmode="decimal"
-              placeholder="0.0"
-              class="w-full rounded-xl px-3.5 py-3 text-base font-medium tabular-nums bg-transparent border subtle-border focus:outline-none focus:border-current transition"
-            />
+            <div class="metric-label">Avg Day</div>
+            <div class="metric-val" id="avg-day">—</div>
+            <div class="metric-sub" id="avg-day-sub">0 entries</div>
+          </div>
+          <div>
+            <div class="metric-label">Avg Night</div>
+            <div class="metric-val" id="avg-night">—</div>
+            <div class="metric-sub" id="avg-night-sub">0 entries</div>
           </div>
         </div>
-
-        <button
-          type="submit"
-          id="save-btn"
-          class="primary-btn w-full rounded-xl py-3.5 text-sm font-semibold tracking-wide transition"
-        >
-          Save Entry
-        </button>
-
-        <p id="form-status" class="text-center text-xs muted-text min-h-[16px]"></p>
-      </form>
-    </section>
-
-    <!-- XY Graph Card -->
-    <section class="surface-card rounded-2xl p-4 space-y-3">
-      <!-- Metric Toggle & Mode Toggle -->
-      <div class="flex items-center justify-between gap-2">
-        <div class="inline-flex rounded-xl border subtle-border p-0.5 text-xs font-medium">
-          <button type="button" data-metric="weight" class="chart-metric-btn px-3 py-1.5 rounded-[10px] transition">Weight</button>
-          <button type="button" data-metric="waist" class="chart-metric-btn px-3 py-1.5 rounded-[10px] transition">Waist</button>
-        </div>
-
-        <div class="inline-flex rounded-xl border subtle-border p-0.5 text-xs font-medium">
-          <button type="button" data-mode="daily" class="chart-mode-btn px-2.5 py-1.5 rounded-[10px] transition">Daily</button>
-          <button type="button" data-mode="weekly" class="chart-mode-btn px-2.5 py-1.5 rounded-[10px] transition">Weekly</button>
-        </div>
-      </div>
-
-      <!-- Range Selector + Tooltip Readout -->
-      <div class="flex items-center justify-between">
-        <div id="chart-tooltip" class="text-xs muted-text tabular-nums min-h-[18px]">Tap a point to inspect</div>
-        <div class="flex items-center gap-1 text-[11px] font-medium">
-          <button type="button" data-range="7" class="chart-range-btn px-2 py-1 rounded-lg transition">7D</button>
-          <button type="button" data-range="30" class="chart-range-btn px-2 py-1 rounded-lg transition">30D</button>
-          <button type="button" data-range="all" class="chart-range-btn px-2 py-1 rounded-lg transition">All</button>
-        </div>
-      </div>
-
-      <!-- SVG Chart Container -->
-      <div class="w-full relative select-none" style="height: 200px;">
-        <svg id="xy-chart" class="w-full h-full overflow-visible" role="img" aria-label="XY measurement line graph"></svg>
-        <div id="chart-empty" class="absolute inset-0 flex items-center justify-center text-xs muted-text hidden">
-          No data logged yet for this view.
-        </div>
       </div>
     </section>
 
-    <!-- History / Log List -->
-    <section class="space-y-3">
-      <div class="flex items-center justify-between px-1">
-        <h2 class="text-xs font-semibold uppercase tracking-wider muted-text">History</h2>
-        <span id="total-entries-count" class="text-[11px] muted-text">0 entries</span>
+    <!-- HISTORY VIEW -->
+    <section id="view-history" class="view">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span class="metric-label">All Logged Days</span>
+        <span class="metric-sub" id="hist-count">0 days</span>
       </div>
-
-      <div id="history-container" class="space-y-3">
-        <!-- Populated via JS -->
-      </div>
+      <div id="history-list"></div>
     </section>
-
   </div>
 
-  <!-- Settings & Backup Modal -->
-  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-xs p-4">
-    <div class="surface-card w-full max-w-md rounded-2xl p-5 space-y-5">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-semibold tracking-tight">Settings &amp; Backup</h3>
-        <button id="close-settings-btn" aria-label="Close settings" class="p-1.5 rounded-full hover:bg-neutral-500/10">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <strong>Settings</strong>
+        <button type="button" class="del-btn" id="close-settings-btn">×</button>
       </div>
-
-      <!-- Units -->
-      <div class="space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-sm">Weight Unit</span>
-          <div class="inline-flex rounded-xl border subtle-border p-0.5 text-xs font-medium">
-            <button type="button" data-wunit="kg" class="unit-weight-btn px-3 py-1.5 rounded-[10px]">kg</button>
-            <button type="button" data-wunit="lbs" class="unit-weight-btn px-3 py-1.5 rounded-[10px]">lbs</button>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between">
-          <span class="text-sm">Waist Unit</span>
-          <div class="inline-flex rounded-xl border subtle-border p-0.5 text-xs font-medium">
-            <button type="button" data-waistunit="cm" class="unit-waist-btn px-3 py-1.5 rounded-[10px]">cm</button>
-            <button type="button" data-waistunit="in" class="unit-waist-btn px-3 py-1.5 rounded-[10px]">in</button>
-          </div>
+      <div class="metric-label" style="margin-bottom:8px;">Base Surface</div>
+      <div class="seg" id="base-theme-seg" style="width:100%; display:grid; grid-template-columns:repeat(3,1fr); margin-bottom:14px;">
+        <button type="button" data-t="dark" class="active">AMOLED</button>
+        <button type="button" data-t="slate">Slate</button>
+        <button type="button" data-t="light">Paper</button>
+      </div>
+      <div class="metric-label">Day Line Accent Color</div>
+      <div class="swatch-row" id="accent-swatches">
+        <button type="button" class="swatch" data-c="#ffffff" style="background:#ffffff;"></button>
+        <button type="button" class="swatch" data-c="#22c55e" style="background:#22c55e;"></button>
+        <button type="button" class="swatch" data-c="#38bdf8" style="background:#38bdf8;"></button>
+        <button type="button" class="swatch" data-c="#f59e0b" style="background:#f59e0b;"></button>
+        <button type="button" class="swatch" data-c="#f43f5e" style="background:#f43f5e;"></button>
+      </div>
+      <div class="color-wheel-wrap">
+        <input type="color" id="accent-picker" value="#ffffff" />
+        <div>
+          <div style="font-size:13px; font-weight:600;">Custom Day Line Color</div>
+          <div style="font-size:11px; color:var(--muted);" id="accent-hex-lbl">#FFFFFF</div>
         </div>
       </div>
-
-      <hr class="subtle-border" />
-
-      <!-- Data Backup -->
-      <div class="space-y-2.5">
-        <p class="text-xs muted-text">All data is stored locally on your device. Export a free JSON backup anytime.</p>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="export-btn" type="button" class="rounded-xl border subtle-border py-2.5 text-xs font-medium hover:bg-neutral-500/10 active:scale-95 transition">
-            Export JSON
-          </button>
-          <label class="rounded-xl border subtle-border py-2.5 text-xs font-medium text-center cursor-pointer hover:bg-neutral-500/10 active:scale-95 transition">
-            Import JSON
-            <input id="import-input" type="file" accept="application/json" class="hidden" />
-          </label>
+      <div class="color-wheel-wrap">
+        <input type="color" id="night-picker" value="#818cf8" />
+        <div>
+          <div style="font-size:13px; font-weight:600;">Custom Night Line Color</div>
+          <div style="font-size:11px; color:var(--muted);" id="night-hex-lbl">#818CF8</div>
         </div>
-        <button id="clear-data-btn" type="button" class="w-full rounded-xl border subtle-border py-2.5 text-xs font-medium muted-text hover:text-current transition">
-          Clear All Data
-        </button>
       </div>
-
-      <p id="settings-status" class="text-center text-xs muted-text min-h-[16px]"></p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="export-btn">Export JSON</button>
+        <button type="button" class="btn" id="import-btn">Import JSON</button>
+      </div>
+      <input type="file" id="import-file" accept=".json" style="display:none" />
     </div>
   </div>
 
-  <!-- Custom Delete Confirmation Modal (No browser confirm/alert) -->
-  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
-    <div class="surface-card w-full max-w-xs rounded-2xl p-5 space-y-4">
-      <p id="confirm-message" class="text-sm font-medium">Are you sure?</p>
-      <div class="grid grid-cols-2 gap-2.5">
-        <button id="confirm-cancel-btn" type="button" class="rounded-xl border subtle-border py-2.5 text-xs font-medium">Cancel</button>
-        <button id="confirm-ok-btn" type="button" class="primary-btn rounded-xl py-2.5 text-xs font-semibold">Confirm</button>
-      </div>
+  <div class="toast" id="toast"></div>
+
+  <nav>
+    <div class="nav-inner">
+      <button type="button" class="nav-btn active" data-tab="log"><span class="ico">✎</span><span>Log</span></button>
+      <button type="button" class="nav-btn" data-tab="graph"><span class="ico">∿</span><span>Graph</span></button>
+      <button type="button" class="nav-btn" data-tab="history"><span class="ico">▦</span><span>History</span></button>
     </div>
-  </div>
+  </nav>
 
   <script>
     (function () {
-      'use strict';
-
-      // --- Storage Keys ---
-      const ENTRIES_KEY = 'mono_ww_entries_v1';
-      const SETTINGS_KEY = 'mono_ww_settings_v1';
-
-      // --- State ---
-      let entries = {}; // { "YYYY-MM-DD": { weight: number|null, waist: number|null } }
-      let settings = {
-        theme: 'dark',
-        weightUnit: 'kg',
-        waistUnit: 'cm',
+      var TABS = ["log", "graph", "history"];
+      var STORAGE_KEY = "weight_waist_tracker_v1";
+      var state = {
+        theme: "dark",
+        accent: "#ffffff",
+        nightColor: "#818cf8",
+        logs: {}
       };
+      var currentTab = "log";
+      var currentDate = toISO(new Date());
+      var chartMetric = "weight";
+      var chartRange = 14;
+      var toastTimer = null;
 
-      let selectedWeekMonday = getMonday(getTodayISO());
-      let chartMetric = 'weight'; // 'weight' | 'waist'
-      let chartMode = 'daily';    // 'daily' | 'weekly'
-      let chartRange = '30';      // '7' | '30' | 'all'
-      let pendingConfirmAction = null;
-
-      // --- Helpers: Date & Calendar Week (Mon–Sun) ---
-      function getTodayISO() {
-        const now = new Date();
-        const y = now.getFullYear();
-        const m = String(now.getMonth() + 1).padStart(2, '0');
-        const d = String(now.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
+      function $(id) { return document.getElementById(id); }
+      function haptic() { try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {} }
+      function toISO(d) {
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+      function parseNum(v) {
+        if (v === "" || v === null || v === undefined) return null;
+        var n = Number(v);
+        return isNaN(n) ? null : n;
+      }
+      function showToast(msg) {
+        clearTimeout(toastTimer);
+        $("toast").textContent = msg;
+        $("toast").classList.add("show");
+        toastTimer = setTimeout(function () { $("toast").classList.remove("show"); }, 2200);
+      }
+      function getContrast(hex) {
+        var c = (hex || "#ffffff").replace("#", "");
+        if (c.length === 3) c = c[0]+c[0]+c[1]+c[1]+c[2]+c[2];
+        var r = parseInt(c.substr(0, 2), 16) || 0;
+        var g = parseInt(c.substr(2, 2), 16) || 0;
+        var b = parseInt(c.substr(4, 2), 16) || 0;
+        return (r * 0.299 + g * 0.587 + b * 0.114) > 150 ? "#000000" : "#ffffff";
       }
 
-      function parseISO(iso) {
-        const [y, m, d] = iso.split('-').map(Number);
-        return new Date(y, m - 1, d);
-      }
-
-      function toISO(date) {
-        const y = date.getFullYear();
-        const m = String(date.getMonth() + 1).padStart(2, '0');
-        const d = String(date.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
-      }
-
-      function getMonday(iso) {
-        const dt = parseISO(iso);
-        const day = dt.getDay(); // 0 = Sun, 1 = Mon, ...
-        const diff = day === 0 ? -6 : 1 - day;
-        dt.setDate(dt.getDate() + diff);
-        return toISO(dt);
-      }
-
-      function addDays(iso, days) {
-        const dt = parseISO(iso);
-        dt.setDate(dt.getDate() + days);
-        return toISO(dt);
-      }
-
-      function formatShortDate(iso) {
-        const dt = parseISO(iso);
-        return dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-      }
-
-      function formatDayDate(iso) {
-        const dt = parseISO(iso);
-        return dt.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-      }
-
-      // --- Persistence ---
-      function loadData() {
-        try {
-          const savedEntries = localStorage.getItem(ENTRIES_KEY);
-          if (savedEntries) entries = JSON.parse(savedEntries) || {};
-          const savedSettings = localStorage.getItem(SETTINGS_KEY);
-          if (savedSettings) settings = { ...settings, ...JSON.parse(savedSettings) };
-        } catch (err) {
-          console.error('Failed to load localStorage:', err);
+      // Migrate legacy { weight, waist } entries into { day: { weight, waist }, night: {} }
+      function normalizeEntry(entry) {
+        if (!entry || typeof entry !== "object") return { day: {}, night: {} };
+        if (entry.day || entry.night) {
+          return {
+            day: entry.day && typeof entry.day === "object" ? entry.day : {},
+            night: entry.night && typeof entry.night === "object" ? entry.night : {}
+          };
         }
-      }
-
-      function saveEntries() {
-        try {
-          localStorage.setItem(ENTRIES_KEY, JSON.stringify(entries));
-        } catch (err) {
-          console.error('Failed to save entries:', err);
-        }
-      }
-
-      function saveSettings() {
-        try {
-          localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-        } catch (err) {
-          console.error('Failed to save settings:', err);
-        }
-      }
-
-      // --- Theme & Units ---
-      function applyTheme() {
-        const html = document.documentElement;
-        const meta = document.getElementById('theme-color-meta');
-        const sun = document.getElementById('icon-sun');
-        const moon = document.getElementById('icon-moon');
-
-        if (settings.theme === 'dark') {
-          html.classList.add('dark');
-          meta.setAttribute('content', '#000000');
-          sun.classList.remove('hidden');
-          moon.classList.add('hidden');
-        } else {
-          html.classList.remove('dark');
-          meta.setAttribute('content', '#FFFFFF');
-          sun.classList.add('hidden');
-          moon.classList.remove('hidden');
-        }
-      }
-
-      function applyUnits() {
-        document.getElementById('avg-weight-unit').textContent = settings.weightUnit;
-        document.getElementById('avg-waist-unit').textContent = settings.waistUnit;
-        document.querySelectorAll('.unit-weight-label').forEach(el => el.textContent = settings.weightUnit);
-        document.querySelectorAll('.unit-waist-label').forEach(el => el.textContent = settings.waistUnit);
-
-        document.querySelectorAll('.unit-weight-btn').forEach(btn => {
-          const active = btn.dataset.wunit === settings.weightUnit;
-          btn.className = `unit-weight-btn px-3 py-1.5 rounded-[10px] transition ${active ? 'primary-btn' : 'muted-text'}`;
-        });
-        document.querySelectorAll('.unit-waist-btn').forEach(btn => {
-          const active = btn.dataset.waistunit === settings.waistUnit;
-          btn.className = `unit-waist-btn px-3 py-1.5 rounded-[10px] transition ${active ? 'primary-btn' : 'muted-text'}`;
-        });
-      }
-
-      // --- Weekly Average Computation (Exact Logic: Sum ÷ Actual Days Logged) ---
-      function getWeekStats(mondayISO) {
-        let weightSum = 0;
-        let weightCount = 0;
-        let waistSum = 0;
-        let waistCount = 0;
-
-        for (let i = 0; i < 7; i++) {
-          const dateISO = addDays(mondayISO, i);
-          const entry = entries[dateISO];
-          if (!entry) continue;
-          if (typeof entry.weight === 'number' && !isNaN(entry.weight)) {
-            weightSum += entry.weight;
-            weightCount++;
-          }
-          if (typeof entry.waist === 'number' && !isNaN(entry.waist)) {
-            waistSum += entry.waist;
-            waistCount++;
-          }
-        }
-
         return {
-          monday: mondayISO,
-          sunday: addDays(mondayISO, 6),
-          weightAvg: weightCount > 0 ? weightSum / weightCount : null,
-          weightCount,
-          waistAvg: waistCount > 0 ? waistSum / waistCount : null,
-          waistCount,
+          day: {
+            weight: parseNum(entry.weight),
+            waist: parseNum(entry.waist)
+          },
+          night: {}
         };
       }
 
-      // --- Render Weekly Summary Card ---
-      function renderWeeklySummary() {
-        const currentMonday = getMonday(getTodayISO());
-        const stats = getWeekStats(selectedWeekMonday);
-        const prevStats = getWeekStats(addDays(selectedWeekMonday, -7));
+      function applyTheme() {
+        document.documentElement.classList.remove("dark", "slate", "light");
+        document.documentElement.classList.add(state.theme === "light" ? "light" : state.theme === "slate" ? "slate" : "dark");
+        var meta = $("theme-color-meta");
+        if (meta) meta.setAttribute("content", state.theme === "light" ? "#f8f6f2" : state.theme === "slate" ? "#0f1115" : "#000000");
 
-        const weekLabel = document.getElementById('week-label');
-        if (selectedWeekMonday === currentMonday) {
-          weekLabel.textContent = 'This Week';
-        } else if (selectedWeekMonday === addDays(currentMonday, -7)) {
-          weekLabel.textContent = 'Last Week';
-        } else {
-          weekLabel.textContent = 'Selected Week';
-        }
+        var accent = state.accent || (state.theme === "light" ? "#000000" : "#ffffff");
+        var nightC = state.nightColor || (state.theme === "light" ? "#4f46e5" : "#818cf8");
+        document.documentElement.style.setProperty("--accent", accent);
+        document.documentElement.style.setProperty("--accent-fg", getContrast(accent));
+        document.documentElement.style.setProperty("--night", nightC);
 
-        document.getElementById('week-range').textContent =
-          `${formatShortDate(stats.monday)} – ${formatShortDate(stats.sunday)}`;
-
-        // Weight
-        const wVal = document.getElementById('avg-weight-val');
-        const wCount = document.getElementById('avg-weight-count');
-        const wDelta = document.getElementById('avg-weight-delta');
-        wVal.textContent = stats.weightAvg !== null ? stats.weightAvg.toFixed(1) : '—';
-        wCount.textContent = stats.weightCount > 0
-          ? `avg of ${stats.weightCount} ${stats.weightCount === 1 ? 'day' : 'days'} (${stats.weightCount}/7)`
-          : '0/7 days logged';
-
-        if (stats.weightAvg !== null && prevStats.weightAvg !== null) {
-          const diff = stats.weightAvg - prevStats.weightAvg;
-          const sign = diff > 0 ? '+' : '';
-          wDelta.textContent = `${sign}${diff.toFixed(1)} ${settings.weightUnit} vs prev wk`;
-        } else {
-          wDelta.textContent = '';
-        }
-
-        // Waist
-        const waVal = document.getElementById('avg-waist-val');
-        const waCount = document.getElementById('avg-waist-count');
-        const waDelta = document.getElementById('avg-waist-delta');
-        waVal.textContent = stats.waistAvg !== null ? stats.waistAvg.toFixed(1) : '—';
-        waCount.textContent = stats.waistCount > 0
-          ? `avg of ${stats.waistCount} ${stats.waistCount === 1 ? 'day' : 'days'} (${stats.waistCount}/7)`
-          : '0/7 days logged';
-
-        if (stats.waistAvg !== null && prevStats.waistAvg !== null) {
-          const diff = stats.waistAvg - prevStats.waistAvg;
-          const sign = diff > 0 ? '+' : '';
-          waDelta.textContent = `${sign}${diff.toFixed(1)} ${settings.waistUnit} vs prev wk`;
-        } else {
-          waDelta.textContent = '';
-        }
-      }
-
-      // --- Prefill Form when Date changes ---
-      function prefillFormForDate(dateISO) {
-        const entry = entries[dateISO];
-        const weightInput = document.getElementById('input-weight');
-        const waistInput = document.getElementById('input-waist');
-        const saveBtn = document.getElementById('save-btn');
-
-        if (entry) {
-          weightInput.value = entry.weight !== null && entry.weight !== undefined ? entry.weight : '';
-          waistInput.value = entry.waist !== null && entry.waist !== undefined ? entry.waist : '';
-          saveBtn.textContent = 'Update Entry';
-        } else {
-          weightInput.value = '';
-          waistInput.value = '';
-          saveBtn.textContent = 'Save Entry';
-        }
-      }
-
-      function showFormStatus(msg) {
-        const el = document.getElementById('form-status');
-        el.textContent = msg;
-        clearTimeout(el._t);
-        el._t = setTimeout(() => { el.textContent = ''; }, 2500);
-      }
-
-      // --- Render XY Line Chart (Inline SVG) ---
-      function updateChartToggleStyles() {
-        document.querySelectorAll('.chart-metric-btn').forEach(btn => {
-          const active = btn.dataset.metric === chartMetric;
-          btn.className = `chart-metric-btn px-3 py-1.5 rounded-[10px] transition ${active ? 'primary-btn' : 'muted-text'}`;
+        $("accent-picker").value = accent;
+        $("accent-hex-lbl").textContent = accent.toUpperCase();
+        $("night-picker").value = nightC;
+        $("night-hex-lbl").textContent = nightC.toUpperCase();
+        document.querySelectorAll("#base-theme-seg button").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-t") === state.theme);
         });
-        document.querySelectorAll('.chart-mode-btn').forEach(btn => {
-          const active = btn.dataset.mode === chartMode;
-          btn.className = `chart-mode-btn px-2.5 py-1.5 rounded-[10px] transition ${active ? 'primary-btn' : 'muted-text'}`;
-        });
-        document.querySelectorAll('.chart-range-btn').forEach(btn => {
-          const active = btn.dataset.range === chartRange;
-          btn.className = `chart-range-btn px-2 py-1 rounded-lg transition ${active ? 'primary-btn' : 'muted-text'}`;
+        document.querySelectorAll("#accent-swatches .swatch").forEach(function (s) {
+          s.classList.toggle("active", s.getAttribute("data-c").toLowerCase() === accent.toLowerCase());
         });
       }
 
-      function getChartPoints() {
-        const allDates = Object.keys(entries).sort();
-        const unit = chartMetric === 'weight' ? settings.weightUnit : settings.waistUnit;
-
-        if (chartMode === 'daily') {
-          let filtered = allDates.filter(d => {
-            const val = entries[d]?.[chartMetric];
-            return typeof val === 'number' && !isNaN(val);
-          });
-
-          if (chartRange !== 'all') {
-            const days = Number(chartRange);
-            const cutoff = addDays(getTodayISO(), -(days - 1));
-            filtered = filtered.filter(d => d >= cutoff);
-          }
-
-          return filtered.map(d => ({
-            label: formatShortDate(d),
-            value: entries[d][chartMetric],
-            detail: `${formatDayDate(d)}: ${entries[d][chartMetric].toFixed(1)} ${unit}`,
-          }));
-        } else {
-          // Weekly averages
-          const weekSet = new Set(allDates.map(d => getMonday(d)));
-          let mondays = Array.from(weekSet).sort();
-
-          if (chartRange !== 'all') {
-            const days = Number(chartRange);
-            const cutoffMonday = getMonday(addDays(getTodayISO(), -(days - 1)));
-            mondays = mondays.filter(m => m >= cutoffMonday);
-          }
-
-          const points = [];
-          for (const m of mondays) {
-            const st = getWeekStats(m);
-            const val = chartMetric === 'weight' ? st.weightAvg : st.waistAvg;
-            const cnt = chartMetric === 'weight' ? st.weightCount : st.waistCount;
-            if (val !== null) {
-              points.push({
-                label: formatShortDate(m),
-                value: val,
-                detail: `Wk of ${formatShortDate(m)}: ${val.toFixed(1)} ${unit} (avg of ${cnt}d)`,
-              });
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              if (["dark", "slate", "light"].indexOf(parsed.theme) !== -1) state.theme = parsed.theme;
+              if (typeof parsed.accent === "string") state.accent = parsed.accent;
+              if (typeof parsed.nightColor === "string") state.nightColor = parsed.nightColor;
+              var srcLogs = parsed.logs && typeof parsed.logs === "object" ? parsed.logs : parsed;
+              if (srcLogs && typeof srcLogs === "object") {
+                Object.keys(srcLogs).forEach(function (k) {
+                  if (/^\d{4}-\d{2}-\d{2}$/.test(k)) state.logs[k] = normalizeEntry(srcLogs[k]);
+                });
+              }
             }
           }
-          return points;
-        }
-      }
-
-      function renderChart() {
-        updateChartToggleStyles();
-        const svg = document.getElementById('xy-chart');
-        const empty = document.getElementById('chart-empty');
-        const tooltip = document.getElementById('chart-tooltip');
-        const points = getChartPoints();
-
-        svg.innerHTML = '';
-        tooltip.textContent = points.length > 0 ? 'Tap a point to inspect' : '';
-
-        if (points.length === 0) {
-          empty.classList.remove('hidden');
-          return;
-        }
-        empty.classList.add('hidden');
-
-        const rect = svg.getBoundingClientRect();
-        const width = Math.max(rect.width, 280);
-        const height = Math.max(rect.height, 180);
-        const padLeft = 36;
-        const padRight = 14;
-        const padTop = 14;
-        const padBottom = 26;
-        const innerW = width - padLeft - padRight;
-        const innerH = height - padTop - padBottom;
-
-        svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-
-        const values = points.map(p => p.value);
-        let minVal = Math.min(...values);
-        let maxVal = Math.max(...values);
-
-        if (minVal === maxVal) {
-          minVal -= 1;
-          maxVal += 1;
-        } else {
-          const margin = (maxVal - minVal) * 0.15;
-          minVal -= margin;
-          maxVal += margin;
-        }
-
-        const isDark = settings.theme === 'dark';
-        const lineColor = isDark ? '#FFFFFF' : '#000000';
-        const gridColor = isDark ? '#222222' : '#E5E5E5';
-        const textColor = isDark ? '#888888' : '#666666';
-        const dotFill = isDark ? '#000000' : '#FFFFFF';
-
-        const NS = 'http://www.w3.org/2000/svg';
-        const makeEl = (tag, attrs) => {
-          const el = document.createElementNS(NS, tag);
-          for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-          return el;
-        };
-
-        // Horizontal Y-axis gridlines & labels (3 ticks)
-        const yTicks = 3;
-        for (let i = 0; i <= yTicks; i++) {
-          const ratio = i / yTicks;
-          const y = padTop + innerH - ratio * innerH;
-          const val = minVal + ratio * (maxVal - minVal);
-
-          svg.appendChild(makeEl('line', {
-            x1: padLeft,
-            y1: y,
-            x2: width - padRight,
-            y2: y,
-            stroke: gridColor,
-            'stroke-width': 1,
-          }));
-
-          const label = makeEl('text', {
-            x: padLeft - 8,
-            y: y + 3.5,
-            fill: textColor,
-            'font-size': '10',
-            'text-anchor': 'end',
-          });
-          label.textContent = val.toFixed(1);
-          svg.appendChild(label);
-        }
-
-        // Compute coordinates
-        const coords = points.map((p, i) => {
-          const x = points.length === 1
-            ? padLeft + innerW / 2
-            : padLeft + (i / (points.length - 1)) * innerW;
-          const y = padTop + innerH - ((p.value - minVal) / (maxVal - minVal)) * innerH;
-          return { x, y, ...p };
-        });
-
-        // Line path
-        if (coords.length > 1) {
-          const d = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x} ${c.y}`).join(' ');
-          svg.appendChild(makeEl('path', {
-            d,
-            fill: 'none',
-            stroke: lineColor,
-            'stroke-width': 2,
-            'stroke-linecap': 'round',
-            'stroke-linejoin': 'round',
-          }));
-        }
-
-        // X-axis labels (first, middle, last)
-        const labelIndices = coords.length === 1
-          ? [0]
-          : coords.length === 2
-            ? [0, 1]
-            : [0, Math.floor((coords.length - 1) / 2), coords.length - 1];
-
-        labelIndices.forEach(idx => {
-          const c = coords[idx];
-          const text = makeEl('text', {
-            x: c.x,
-            y: height - 6,
-            fill: textColor,
-            'font-size': '10',
-            'text-anchor': idx === 0 && coords.length > 1 ? 'start' : idx === coords.length - 1 && coords.length > 1 ? 'end' : 'middle',
-          });
-          text.textContent = c.label;
-          svg.appendChild(text);
-        });
-
-        // Dots & touch targets
-        const dotElements = [];
-        coords.forEach((c, idx) => {
-          const dot = makeEl('circle', {
-            cx: c.x,
-            cy: c.y,
-            r: 4,
-            fill: dotFill,
-            stroke: lineColor,
-            'stroke-width': 2,
-          });
-          dotElements.push(dot);
-          svg.appendChild(dot);
-
-          // Larger invisible touch target
-          const hit = makeEl('circle', {
-            cx: c.x,
-            cy: c.y,
-            r: 14,
-            fill: 'transparent',
-            style: 'cursor: pointer;',
-          });
-
-          const selectPoint = () => {
-            dotElements.forEach(d => {
-              d.setAttribute('r', '4');
-              d.setAttribute('fill', dotFill);
-            });
-            dot.setAttribute('r', '5.5');
-            dot.setAttribute('fill', lineColor);
-            tooltip.textContent = c.detail;
-          };
-
-          hit.addEventListener('click', selectPoint);
-          hit.addEventListener('touchstart', (e) => {
-            e.preventDefault();
-            selectPoint();
-          }, { passive: false });
-
-          svg.appendChild(hit);
-        });
-      }
-
-      // --- Render History List Grouped by Week ---
-      function renderHistory() {
-        const container = document.getElementById('history-container');
-        const totalLabel = document.getElementById('total-entries-count');
-        const dates = Object.keys(entries).sort().reverse();
-
-        totalLabel.textContent = `${dates.length} ${dates.length === 1 ? 'entry' : 'entries'}`;
-        container.innerHTML = '';
-
-        if (dates.length === 0) {
-          container.innerHTML = `
-            <div class="surface-card rounded-2xl p-6 text-center text-xs muted-text">
-              No entries yet. Log your first measurement above.
-            </div>
-          `;
-          return;
-        }
-
-        // Group by Monday ISO
-        const groups = {};
-        dates.forEach(d => {
-          const m = getMonday(d);
-          if (!groups[m]) groups[m] = [];
-          groups[m].push(d);
-        });
-
-        Object.keys(groups).sort().reverse().forEach(monday => {
-          const stats = getWeekStats(monday);
-          const weekDates = groups[monday];
-
-          const card = document.createElement('div');
-          card.className = 'surface-card rounded-2xl overflow-hidden';
-
-          const headerParts = [];
-          if (stats.weightAvg !== null) headerParts.push(`${stats.weightAvg.toFixed(1)} ${settings.weightUnit} (${stats.weightCount}d)`);
-          if (stats.waistAvg !== null) headerParts.push(`${stats.waistAvg.toFixed(1)} ${settings.waistUnit} (${stats.waistCount}d)`);
-
-          const header = document.createElement('div');
-          header.className = 'px-4 py-2.5 flex items-center justify-between border-b subtle-border text-[11px]';
-          header.innerHTML = `
-            <span class="font-medium uppercase tracking-wider">${formatShortDate(stats.monday)} – ${formatShortDate(stats.sunday)}</span>
-            <span class="muted-text tabular-nums">${headerParts.join(' · ') || '—'}</span>
-          `;
-          card.appendChild(header);
-
-          const list = document.createElement('div');
-          list.className = 'divide-y subtle-border';
-
-          weekDates.forEach(d => {
-            const entry = entries[d];
-            const row = document.createElement('div');
-            row.className = 'px-4 py-3 flex items-center justify-between gap-3';
-
-            const wText = typeof entry.weight === 'number' ? `${entry.weight.toFixed(1)} ${settings.weightUnit}` : '—';
-            const waText = typeof entry.waist === 'number' ? `${entry.waist.toFixed(1)} ${settings.waistUnit}` : '—';
-
-            row.innerHTML = `
-              <div class="min-w-0">
-                <div class="text-xs font-medium">${formatDayDate(d)}</div>
-                <div class="text-xs muted-text tabular-nums mt-0.5">${wText} <span class="mx-1">·</span> ${waText}</div>
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button type="button" data-edit="${d}" aria-label="Edit entry" class="p-2 rounded-lg hover:bg-neutral-500/10 muted-text hover:text-current transition">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                  </svg>
-                </button>
-                <button type="button" data-delete="${d}" aria-label="Delete entry" class="p-2 rounded-lg hover:bg-neutral-500/10 muted-text hover:text-current transition">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="3 6 5 6 21 6"></polyline>
-                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                    <path d="M10 11v6"></path>
-                    <path d="M14 11v6"></path>
-                  </svg>
-                </button>
-              </div>
-            `;
-
-            row.querySelector('[data-edit]').addEventListener('click', () => {
-              document.getElementById('input-date').value = d;
-              prefillFormForDate(d);
-              selectedWeekMonday = getMonday(d);
-              renderWeeklySummary();
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            });
-
-            row.querySelector('[data-delete]').addEventListener('click', () => {
-              openConfirm(`Delete entry for ${formatDayDate(d)}?`, () => {
-                delete entries[d];
-                saveEntries();
-                renderAll();
-                if (document.getElementById('input-date').value === d) {
-                  prefillFormForDate(d);
-                }
-              });
-            });
-
-            list.appendChild(row);
-          });
-
-          card.appendChild(list);
-          container.appendChild(card);
-        });
-      }
-
-      // --- Confirm Modal ---
-      function openConfirm(message, onConfirm) {
-        document.getElementById('confirm-message').textContent = message;
-        pendingConfirmAction = onConfirm;
-        const modal = document.getElementById('confirm-modal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-
-      function closeConfirm() {
-        const modal = document.getElementById('confirm-modal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-        pendingConfirmAction = null;
-      }
-
-      // --- Full Render ---
-      function renderAll() {
+        } catch (e) {}
         applyTheme();
-        applyUnits();
-        renderWeeklySummary();
-        renderChart();
-        renderHistory();
       }
 
-      // --- Event Listeners ---
-      function bindEvents() {
-        // Theme Toggle
-        document.getElementById('theme-toggle-btn').addEventListener('click', () => {
-          settings.theme = settings.theme === 'dark' ? 'light' : 'dark';
-          saveSettings();
-          applyTheme();
-          renderChart();
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function renderLog() {
+        $("date-input").value = currentDate;
+        $("jump-today-btn").classList.toggle("show", currentDate !== toISO(new Date()));
+        var e = normalizeEntry(state.logs[currentDate]);
+        $("day-weight").value = e.day.weight !== null && e.day.weight !== undefined ? e.day.weight : "";
+        $("day-waist").value = e.day.waist !== null && e.day.waist !== undefined ? e.day.waist : "";
+        $("night-weight").value = e.night.weight !== null && e.night.weight !== undefined ? e.night.weight : "";
+        $("night-waist").value = e.night.waist !== null && e.night.waist !== undefined ? e.night.waist : "";
+
+        $("day-status").textContent = (e.day.weight != null || e.day.waist != null) ? "Saved" : "Not logged";
+        $("night-status").textContent = (e.night.weight != null || e.night.waist != null) ? "Saved" : "Not logged";
+
+        if (e.day.weight != null && e.night.weight != null) {
+          var dw = e.night.weight - e.day.weight;
+          $("swing-weight").textContent = (dw >= 0 ? "+" : "") + dw.toFixed(1) + " kg";
+        } else {
+          $("swing-weight").textContent = "—";
+        }
+        if (e.day.waist != null && e.night.waist != null) {
+          var dws = e.night.waist - e.day.waist;
+          $("swing-waist").textContent = (dws >= 0 ? "+" : "") + dws.toFixed(1);
+        } else {
+          $("swing-waist").textContent = "—";
+        }
+      }
+
+      function renderGraph() {
+        var wrap = $("chart-wrap");
+        var pts = [];
+        var cur = new Date();
+        for (var i = chartRange - 1; i >= 0; i--) {
+          var d = new Date(cur); d.setDate(cur.getDate() - i);
+          var iso = toISO(d);
+          var e = normalizeEntry(state.logs[iso]);
+          var dv = parseNum(e.day[chartMetric]);
+          var nv = parseNum(e.night[chartMetric]);
+          pts.push({ iso: iso, label: iso.slice(5), day: dv, night: nv });
+        }
+
+        var dayVals = pts.map(function (p) { return p.day; }).filter(function (v) { return v !== null; });
+        var nightVals = pts.map(function (p) { return p.night; }).filter(function (v) { return v !== null; });
+        var allVals = dayVals.concat(nightVals);
+
+        var unit = chartMetric === "weight" ? " kg" : "";
+        $("avg-day").textContent = dayVals.length ? (dayVals.reduce(function (a, b) { return a + b; }, 0) / dayVals.length).toFixed(1) + unit : "—";
+        $("avg-day-sub").textContent = dayVals.length + " logged";
+        $("avg-night").textContent = nightVals.length ? (nightVals.reduce(function (a, b) { return a + b; }, 0) / nightVals.length).toFixed(1) + unit : "—";
+        $("avg-night-sub").textContent = nightVals.length + " logged";
+
+        if (allVals.length === 0) {
+          wrap.innerHTML = '<div style="height:100%; display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--muted);">No data logged in this range yet.</div>';
+          return;
+        }
+
+        var minVal = Math.min.apply(null, allVals);
+        var maxVal = Math.max.apply(null, allVals);
+        var pad = Math.max(0.5, (maxVal - minVal) * 0.2);
+        minVal = Math.floor((minVal - pad) * 10) / 10;
+        maxVal = Math.ceil((maxVal + pad) * 10) / 10;
+
+        var W = 400, H = 215, padL = 42, padR = 14, padT = 16, padB = 26;
+        var plotW = W - padL - padR, plotH = H - padT - padB;
+        function xPos(idx) { return padL + (pts.length === 1 ? plotW / 2 : (idx / (pts.length - 1)) * plotW); }
+        function yPos(v) { return padT + plotH - ((v - minVal) / Math.max(0.1, maxVal - minVal)) * plotH; }
+
+        var dayPts = pts.map(function (p, i) { return p.day !== null ? xPos(i) + "," + yPos(p.day) : null; }).filter(Boolean).join(" ");
+        var nightPts = pts.map(function (p, i) { return p.night !== null ? xPos(i) + "," + yPos(p.night) : null; }).filter(Boolean).join(" ");
+
+        var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%; height:100%; overflow:visible;">';
+        var midVal = ((minVal + maxVal) / 2).toFixed(1);
+        [maxVal, Number(midVal), minVal].forEach(function (gv) {
+          var gy = yPos(gv);
+          svg += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="var(--border)" stroke-width="1" />';
+          svg += '<text x="' + (padL - 6) + '" y="' + (gy + 3) + '" text-anchor="end" font-size="9" fill="var(--muted)">' + gv.toFixed(1) + '</text>';
         });
 
-        // Week Navigation
-        document.getElementById('prev-week-btn').addEventListener('click', () => {
-          selectedWeekMonday = addDays(selectedWeekMonday, -7);
-          renderWeeklySummary();
-        });
-        document.getElementById('next-week-btn').addEventListener('click', () => {
-          selectedWeekMonday = addDays(selectedWeekMonday, 7);
-          renderWeeklySummary();
-        });
+        if (dayPts) svg += '<polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round" points="' + dayPts + '" />';
+        if (nightPts) svg += '<polyline fill="none" stroke="var(--night)" stroke-width="2.2" stroke-dasharray="5 4" stroke-linejoin="round" points="' + nightPts + '" />';
 
-        // Date Picker
-        document.getElementById('input-date').addEventListener('change', (e) => {
-          if (e.target.value) {
-            prefillFormForDate(e.target.value);
-            selectedWeekMonday = getMonday(e.target.value);
-            renderWeeklySummary();
+        pts.forEach(function (p, idx) {
+          var x = xPos(idx);
+          var showLabel = chartRange <= 7 || idx % Math.ceil(chartRange / 6) === 0 || idx === pts.length - 1;
+          if (p.day !== null) {
+            svg += '<circle cx="' + x + '" cy="' + yPos(p.day) + '" r="4.5" fill="var(--accent)" style="cursor:pointer" data-tip="' + p.iso + ' (Day): ' + p.day + unit + '" />';
+          }
+          if (p.night !== null) {
+            svg += '<circle cx="' + x + '" cy="' + yPos(p.night) + '" r="4.5" fill="var(--night)" style="cursor:pointer" data-tip="' + p.iso + ' (Night): ' + p.night + unit + '" />';
+          }
+          if (showLabel) {
+            svg += '<text x="' + x + '" y="' + (H - 6) + '" text-anchor="middle" font-size="9" fill="var(--muted)">' + p.label + '</text>';
           }
         });
-
-        // Form Submit
-        document.getElementById('log-form').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const dateVal = document.getElementById('input-date').value;
-          const wRaw = document.getElementById('input-weight').value.trim();
-          const waRaw = document.getElementById('input-waist').value.trim();
-
-          if (!dateVal) {
-            showFormStatus('Please select a date.');
-            return;
-          }
-          if (wRaw === '' && waRaw === '') {
-            showFormStatus('Enter weight, waist, or both.');
-            return;
-          }
-
-          const weight = wRaw !== '' ? parseFloat(wRaw) : null;
-          const waist = waRaw !== '' ? parseFloat(waRaw) : null;
-
-          if ((weight !== null && (isNaN(weight) || weight <= 0)) || (waist !== null && (isNaN(waist) || waist <= 0))) {
-            showFormStatus('Please enter valid positive numbers.');
-            return;
-          }
-
-          entries[dateVal] = { weight, waist };
-          saveEntries();
-          selectedWeekMonday = getMonday(dateVal);
-          renderAll();
-          prefillFormForDate(dateVal);
-          showFormStatus('Saved.');
-        });
-
-        // Chart Toggles
-        document.querySelectorAll('.chart-metric-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            chartMetric = btn.dataset.metric;
-            renderChart();
-          });
-        });
-        document.querySelectorAll('.chart-mode-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            chartMode = btn.dataset.mode;
-            renderChart();
-          });
-        });
-        document.querySelectorAll('.chart-range-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            chartRange = btn.dataset.range;
-            renderChart();
-          });
-        });
-
-        // Settings Modal
-        const settingsModal = document.getElementById('settings-modal');
-        const settingsStatus = document.getElementById('settings-status');
-        document.getElementById('open-settings-btn').addEventListener('click', () => {
-          settingsStatus.textContent = '';
-          settingsModal.classList.remove('hidden');
-          settingsModal.classList.add('flex');
-        });
-        document.getElementById('close-settings-btn').addEventListener('click', () => {
-          settingsModal.classList.add('hidden');
-          settingsModal.classList.remove('flex');
-        });
-        settingsModal.addEventListener('click', (e) => {
-          if (e.target === settingsModal) {
-            settingsModal.classList.add('hidden');
-            settingsModal.classList.remove('flex');
-          }
-        });
-
-        // Unit Toggles
-        document.querySelectorAll('.unit-weight-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            settings.weightUnit = btn.dataset.wunit;
-            saveSettings();
-            renderAll();
-          });
-        });
-        document.querySelectorAll('.unit-waist-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            settings.waistUnit = btn.dataset.waistunit;
-            saveSettings();
-            renderAll();
-          });
-        });
-
-        // Export JSON
-        document.getElementById('export-btn').addEventListener('click', () => {
-          const payload = { version: 1, exportedAt: new Date().toISOString(), settings, entries };
-          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `weight-waist-backup-${getTodayISO()}.json`;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          settingsStatus.textContent = 'Backup exported.';
-        });
-
-        // Import JSON
-        document.getElementById('import-input').addEventListener('change', (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = () => {
-            try {
-              const data = JSON.parse(reader.result);
-              if (data.entries && typeof data.entries === 'object') {
-                entries = { ...entries, ...data.entries };
-                saveEntries();
-              }
-              if (data.settings && typeof data.settings === 'object') {
-                settings = { ...settings, ...data.settings };
-                saveSettings();
-              }
-              renderAll();
-              prefillFormForDate(document.getElementById('input-date').value);
-              settingsStatus.textContent = 'Backup imported successfully.';
-            } catch (err) {
-              settingsStatus.textContent = 'Invalid JSON backup file.';
-            }
-          };
-          reader.readAsText(file);
-          e.target.value = '';
-        });
-
-        // Clear All Data
-        document.getElementById('clear-data-btn').addEventListener('click', () => {
-          openConfirm('Delete all logged entries permanently?', () => {
-            entries = {};
-            saveEntries();
-            renderAll();
-            prefillFormForDate(document.getElementById('input-date').value);
-            settingsStatus.textContent = 'All data cleared.';
-          });
-        });
-
-        // Confirm Modal Buttons
-        document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirm);
-        document.getElementById('confirm-ok-btn').addEventListener('click', () => {
-          if (pendingConfirmAction) pendingConfirmAction();
-          closeConfirm();
-        });
-
-        // Resize chart smoothly
-        window.addEventListener('resize', () => {
-          renderChart();
+        svg += '</svg>';
+        wrap.innerHTML = svg;
+        wrap.querySelectorAll("circle[data-tip]").forEach(function (c) {
+          c.addEventListener("click", function () { haptic(); $("chart-tooltip").textContent = c.getAttribute("data-tip"); });
         });
       }
 
-      // --- Init ---
-      window.addEventListener('DOMContentLoaded', () => {
-        loadData();
-        const today = getTodayISO();
-        document.getElementById('input-date').value = today;
-        prefillFormForDate(today);
-        bindEvents();
-        renderAll();
+      function renderHistory() {
+        var wrap = $("history-list");
+        wrap.innerHTML = "";
+        var keys = Object.keys(state.logs).filter(function (iso) {
+          var e = normalizeEntry(state.logs[iso]);
+          return e.day.weight != null || e.day.waist != null || e.night.weight != null || e.night.waist != null;
+        }).sort().reverse();
+        $("hist-count").textContent = keys.length + " day" + (keys.length === 1 ? "" : "s");
+        if (keys.length === 0) {
+          wrap.innerHTML = '<div class="card" style="text-align:center; font-size:13px; color:var(--muted);">No entries yet.</div>';
+          return;
+        }
+        keys.forEach(function (iso) {
+          var e = normalizeEntry(state.logs[iso]);
+          var dayLine = "Day: " + (e.day.weight != null ? e.day.weight + " kg" : "—") + (e.day.waist != null ? " · Waist " + e.day.waist : "");
+          var nightLine = "Night: " + (e.night.weight != null ? e.night.weight + " kg" : "—") + (e.night.waist != null ? " · Waist " + e.night.waist : "");
+          var row = document.createElement("div");
+          row.className = "hist-item";
+          row.innerHTML =
+            '<div><div class="hist-date">' + iso + '</div><div class="hist-vals">' + dayLine + '<br/>' + nightLine + '</div></div>' +
+            '<button type="button" class="del-btn" aria-label="Delete">×</button>';
+          row.addEventListener("click", function (ev) {
+            if (ev.target.classList.contains("del-btn")) return;
+            currentDate = iso; switchTab("log");
+          });
+          row.querySelector(".del-btn").addEventListener("click", function (ev) {
+            ev.stopPropagation(); haptic();
+            delete state.logs[iso]; saveState(); renderHistory(); renderLog();
+            showToast("Deleted " + iso);
+          });
+          wrap.appendChild(row);
+        });
+      }
+
+      function switchTab(tab) {
+        currentTab = tab;
+        document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
+        $("view-" + tab).classList.add("active");
+        document.querySelectorAll(".nav-btn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-tab") === tab); });
+        if (tab === "log") renderLog();
+        if (tab === "graph") renderGraph();
+        if (tab === "history") renderHistory();
+      }
+
+      // Swipe nav
+      var sx = 0, sy = 0, sw = false;
+      document.addEventListener("touchstart", function (e) {
+        if (e.target.closest(".modal-backdrop.open") || e.target.closest("input")) { sw = false; return; }
+        sw = true; sx = e.changedTouches[0].screenX; sy = e.changedTouches[0].screenY;
+      }, { passive: true });
+      document.addEventListener("touchend", function (e) {
+        if (!sw) return;
+        var dx = e.changedTouches[0].screenX - sx, dy = e.changedTouches[0].screenY - sy;
+        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          var idx = TABS.indexOf(currentTab);
+          if (dx < 0 && idx < TABS.length - 1) { haptic(); switchTab(TABS[idx + 1]); }
+          if (dx > 0 && idx > 0) { haptic(); switchTab(TABS[idx - 1]); }
+        }
+      }, { passive: true });
+
+      // Events
+      document.querySelectorAll(".nav-btn").forEach(function (b) {
+        b.addEventListener("click", function () { haptic(); switchTab(b.getAttribute("data-tab")); });
       });
+      $("save-btn").addEventListener("click", function () {
+        haptic();
+        state.logs[currentDate] = {
+          day: { weight: parseNum($("day-weight").value), waist: parseNum($("day-waist").value) },
+          night: { weight: parseNum($("night-weight").value), waist: parseNum($("night-waist").value) }
+        };
+        saveState(); renderLog(); showToast("Saved " + currentDate);
+      });
+      $("date-input").addEventListener("change", function (e) { if (e.target.value) { currentDate = e.target.value; renderLog(); } });
+      $("prev-day").addEventListener("click", function () { haptic(); var d = new Date(currentDate + "T12:00:00"); d.setDate(d.getDate() - 1); currentDate = toISO(d); renderLog(); });
+      $("next-day").addEventListener("click", function () { haptic(); var d = new Date(currentDate + "T12:00:00"); d.setDate(d.getDate() + 1); currentDate = toISO(d); renderLog(); });
+      $("jump-today-btn").addEventListener("click", function () { haptic(); currentDate = toISO(new Date()); renderLog(); });
+
+      document.querySelectorAll("#metric-seg button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          haptic();
+          document.querySelectorAll("#metric-seg button").forEach(function (x) { x.classList.remove("active"); });
+          b.classList.add("active"); chartMetric = b.getAttribute("data-m"); renderGraph();
+        });
+      });
+      document.querySelectorAll("#range-seg button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          haptic();
+          document.querySelectorAll("#range-seg button").forEach(function (x) { x.classList.remove("active"); });
+          b.classList.add("active"); chartRange = Number(b.getAttribute("data-r")); renderGraph();
+        });
+      });
+
+      $("theme-quick-btn").addEventListener("click", function () {
+        haptic();
+        state.theme = state.theme === "dark" ? "slate" : state.theme === "slate" ? "light" : "dark";
+        if (state.theme === "light" && state.accent.toLowerCase() === "#ffffff") state.accent = "#000000";
+        if (state.theme !== "light" && state.accent.toLowerCase() === "#000000") state.accent = "#ffffff";
+        applyTheme(); saveState();
+      });
+      $("settings-btn").addEventListener("click", function () { $("settings-modal").classList.add("open"); });
+      $("close-settings-btn").addEventListener("click", function () { $("settings-modal").classList.remove("open"); });
+      document.querySelectorAll("#base-theme-seg button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          haptic(); state.theme = b.getAttribute("data-t");
+          if (state.theme === "light" && state.accent.toLowerCase() === "#ffffff") state.accent = "#000000";
+          if (state.theme !== "light" && state.accent.toLowerCase() === "#000000") state.accent = "#ffffff";
+          applyTheme(); saveState();
+        });
+      });
+      document.querySelectorAll("#accent-swatches .swatch").forEach(function (s) {
+        s.addEventListener("click", function () { haptic(); state.accent = s.getAttribute("data-c"); applyTheme(); saveState(); });
+      });
+      $("accent-picker").addEventListener("input", function (e) { state.accent = e.target.value; applyTheme(); saveState(); });
+      $("night-picker").addEventListener("input", function (e) { state.nightColor = e.target.value; applyTheme(); saveState(); });
+
+      $("export-btn").addEventListener("click", function () {
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "body-log-backup-" + currentDate + ".json";
+        a.click();
+      });
+      $("import-btn").addEventListener("click", function () { $("import-file").click(); });
+      $("import-file").addEventListener("change", function (e) {
+        var file = e.target.files[0]; if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            var parsed = JSON.parse(ev.target.result);
+            if (parsed && typeof parsed === "object") {
+              if (parsed.logs) state.logs = parsed.logs;
+              if (parsed.theme) state.theme = parsed.theme;
+              if (parsed.accent) state.accent = parsed.accent;
+              if (parsed.nightColor) state.nightColor = parsed.nightColor;
+              Object.keys(state.logs).forEach(function (k) { state.logs[k] = normalizeEntry(state.logs[k]); });
+              saveState(); applyTheme(); renderLog(); $("settings-modal").classList.remove("open"); showToast("Backup restored");
+            }
+          } catch (err) { showToast("Invalid JSON"); }
+        };
+        reader.readAsText(file);
+      });
+
+      loadState();
+      renderLog();
+
+      if (location.protocol !== "file:" && "serviceWorker" in navigator) {
+        navigator.serviceWorker.register("sw.js");
+      }
     })();
-  </script>
-  <script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js');
-  }
   </script>
 </body>
 </html>
